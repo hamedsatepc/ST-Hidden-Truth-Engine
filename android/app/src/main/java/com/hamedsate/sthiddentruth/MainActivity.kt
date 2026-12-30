@@ -431,7 +431,7 @@ private fun STTruthApp() {
                             }
                             TextButton(
                                 onClick = {
-                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources, evidenceAssessments)
+                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources, evidenceAssessments, evidenceQuery)
                                     clipboard.setText(AnnotatedString(formatted))
                                     Toast.makeText(
                                         context,
@@ -442,7 +442,7 @@ private fun STTruthApp() {
                             ) { Text(label("کپی گزارش", "Copy report"), color = foreground, fontSize = 12.sp) }
                             TextButton(
                                 onClick = {
-                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources, evidenceAssessments)
+                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources, evidenceAssessments, evidenceQuery)
                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         putExtra(Intent.EXTRA_SUBJECT, "ST Hidden Truth Engine report")

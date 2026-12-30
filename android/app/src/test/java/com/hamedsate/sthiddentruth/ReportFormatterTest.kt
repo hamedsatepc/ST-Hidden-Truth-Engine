@@ -53,6 +53,7 @@ class ReportFormatterTest {
         assertTrue(formatted.contains("Claim searched: The engine is active today"))
         assertTrue(formatted.contains("Page date: 2026-12-20"))
         assertTrue(formatted.contains("Independent research"))
+        assertTrue(formatted.contains("Brave Search"))
         assertTrue(formatted.contains("https://example.org/research"))
         assertTrue(formatted.contains("not proof"))
     }

@@ -4,6 +4,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from engine.claims import find_contradiction_candidates
 
 UNCERTAINTY = re.compile(r"\b(maybe|perhaps|possibly|probably|allegedly|apparently|might|could|should|seems|suggests|unclear)\b|شاید|احتمالا|احتمالاً|ظاهراً|ظاهرا|ممکن است", re.I)
 CLAIM_MARKERS = re.compile(r"\b(is|are|was|were|will|proves|shows|causes|always|never|all|none)\b|است|هست|نیست|همیشه|هرگز|ثابت می‌کند|نشان می‌دهد", re.I)
@@ -20,6 +21,7 @@ def analyze(text: str) -> dict:
         "word_count": len(words),
         "sentence_count": len(sentences),
         "potential_claims": claims,
+        "contradiction_candidates": find_contradiction_candidates(sentences),
         "uncertainty_markers": uncertainty,
         "repeated_concepts": [{"term": term, "count": count} for term, count in frequencies.most_common(20) if count > 1],
         "limitations": ["No external sources were consulted.", "Claim markers are heuristic and may produce false positives or miss claims.", "Repeated words are not proof of meaningful relationships.", "This report does not determine whether claims are true or false."],

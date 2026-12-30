@@ -144,7 +144,7 @@ private fun STTruthApp() {
                                     dark = !dark
                                     preferences.edit().putBoolean("dark_theme", dark).apply()
                                 }
-                            ) { Text(label("روشنایی", "THEME"), color = foreground, fontSize = 11.sp) }
+                            ) { Text(label(if (dark) "حالت روشن" else "حالت تیره", if (dark) "LIGHT MODE" else "DARK MODE"), color = foreground, fontSize = 11.sp) }
                         }
                     }
 
@@ -208,7 +208,8 @@ private fun STTruthApp() {
                                 )
                             },
                             minLines = 7,
-                            maxLines = 12
+                            maxLines = 12,
+                            enabled = !isAnalyzing
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -229,21 +230,30 @@ private fun STTruthApp() {
                                     } else {
                                         text = pasted.take(MAX_INPUT_LENGTH)
                                         report = null
+                                        if (pasted.length > MAX_INPUT_LENGTH) {
+                                            Toast.makeText(
+                                                context,
+                                                label("متن به سقف ۳۰ هزار نویسه محدود شد", "Text was trimmed to 30,000 characters"),
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
                                     }
-                                }
+                                },
+                                enabled = !isAnalyzing
                             ) { Text(label("چسباندن", "Paste"), color = foreground, fontSize = 12.sp) }
                             TextButton(
                                 onClick = {
                                     text = SAMPLE_TEXT
                                     report = null
-                                }
+                                },
+                                enabled = !isAnalyzing
                             ) { Text(label("نمونه", "Sample"), color = foreground, fontSize = 12.sp) }
                             TextButton(
                                 onClick = {
                                     text = ""
                                     report = null
                                 },
-                                enabled = text.isNotEmpty()
+                                enabled = text.isNotEmpty() && !isAnalyzing
                             ) { Text(label("پاک‌کردن", "Clear"), color = muted, fontSize = 12.sp) }
                         }
                         Button(

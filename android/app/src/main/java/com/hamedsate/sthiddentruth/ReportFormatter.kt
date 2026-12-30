@@ -105,6 +105,14 @@ object ReportFormatter {
             out.appendLine()
             out.appendLine()
             out.appendLine(if (persian) "منابع بررسی‌شده" else "Retrieved sources")
+            val supportingCount = evidenceAssessments.values.count { it == "supports" }
+            val opposingCount = evidenceAssessments.values.count { it == "opposes" }
+            val contextCount = evidenceAssessments.values.count { it == "context" }
+            if (persian) {
+                out.appendLine("ارزیابی دستی کاربر: $supportingCount مؤید، $opposingCount مخالف، $contextCount زمینه‌ای")
+            } else {
+                out.appendLine("User-assigned review: $supportingCount supporting, $opposingCount opposing, $contextCount context")
+            }
             evidenceSources.forEachIndexed { index, source ->
                 out.appendLine((index + 1).toString() + ". " + source.title)
                 out.appendLine("   " + source.domain)

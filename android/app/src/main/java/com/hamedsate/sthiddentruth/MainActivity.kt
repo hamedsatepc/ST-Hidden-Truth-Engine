@@ -60,6 +60,7 @@ private fun STTruthApp() {
     var text by rememberSaveable { mutableStateOf("") }
     var dark by remember { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
     var persianUi by remember { mutableStateOf(preferences.getBoolean("persian_ui", true)) }
+    fun label(fa: String, en: String) = if (persianUi) fa else en
     var report by remember { mutableStateOf<AnalysisReport?>(null) }
     var isAnalyzing by remember { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -174,9 +175,6 @@ private fun STTruthApp() {
         )
     }
 
-    val isFa = persianUi
-    fun label(fa: String, en: String) = if (isFa) fa else en
-
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(
             LocalLayoutDirection provides if (persianUi) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -218,7 +216,7 @@ private fun STTruthApp() {
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                label("موتور بررسی متن آفلاین", "Offline text investigation"),
+                                label("تحلیل آفلاین و بررسی شواهد آنلاین", "Offline analysis and online evidence research"),
                                 color = muted,
                                 fontSize = 12.sp
                             )

@@ -513,7 +513,7 @@ private fun STTruthApp() {
                     }
 
                     Text(
-                        "ST HIDDEN TRUTH ENGINE • 0.3.0 • OFFLINE",
+                        "ST HIDDEN TRUTH ENGINE • 0.3.1 • OFFLINE",
                         color = muted,
                         fontSize = 10.sp,
                         modifier = Modifier.fillMaxWidth()

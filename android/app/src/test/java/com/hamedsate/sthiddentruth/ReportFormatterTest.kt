@@ -42,9 +42,16 @@ class ReportFormatterTest {
                 provider = "Brave Search"
             )
         )
-        val formatted = ReportFormatter.toPlainText(report, persian = false, evidenceSources = sources)
+        val formatted = ReportFormatter.toPlainText(
+            report,
+            persian = false,
+            evidenceSources = sources,
+            evidenceQuery = "The engine is active today"
+        )
 
         assertTrue(formatted.contains("Retrieved sources"))
+        assertTrue(formatted.contains("Claim searched: The engine is active today"))
+        assertTrue(formatted.contains("Page date: 2026-12-20"))
         assertTrue(formatted.contains("Independent research"))
         assertTrue(formatted.contains("https://example.org/research"))
         assertTrue(formatted.contains("not proof"))

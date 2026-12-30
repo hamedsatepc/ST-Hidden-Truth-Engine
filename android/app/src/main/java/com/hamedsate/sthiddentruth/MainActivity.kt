@@ -405,8 +405,8 @@ private fun STTruthApp() {
                         }
                         Text(
                             label(
-                                "تحلیل اولیه روی دستگاه انجام می‌شود. فقط وقتی دکمه جست‌وجوی منبع را بزنی، همان ادعای انتخاب‌شده برای سرویس جست‌وجو ارسال می‌شود.",
-                                "Initial analysis stays on this device. Only the selected claim is sent to the search provider when you explicitly request source search."
+                                "تحلیل اولیه روی دستگاه انجام می‌شود. فقط همان ادعا یا عبارت دستی که خودت برای جست‌وجو انتخاب و ارسال می‌کنی به سرویس بیرونی فرستاده می‌شود.",
+                                "Initial analysis stays on this device. Only the claim or custom phrase you explicitly submit is sent to the search provider."
                             ),
                             color = muted,
                             fontSize = 11.sp

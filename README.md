@@ -10,8 +10,9 @@ An intelligent, multi-domain engine designed to uncover hidden truths, analyze e
 - Potential-claim extraction using explicit linguistic markers.
 - Conservative internal contradiction-candidate detection based on lexical overlap and opposite negation.
 - GitHub Actions workflow for reproducible analysis and downloadable JSON reports.
-- Initial native Android app shell built with Kotlin and Jetpack Compose.
-- Automated Android debug APK build workflow; release signing and full engine integration are still pending.
+- Native Android app built with Kotlin and Jetpack Compose, with an integrated offline Kotlin analysis engine.
+- Android analysis currently reports word/sentence counts, heuristic potential claims, uncertainty terms, repeated concepts, and conservative lexical contradiction candidates.
+- Automated Android debug APK build workflow; release signing and broader language-aware validation are still pending.
 - Explicit uncertainty: the engine identifies textual signals, not objective truth.
 
 ## Run locally
@@ -33,7 +34,7 @@ The frontend is in `frontend/`. GitHub Pages must be enabled for the repository 
 
 ## Android target
 
-The planned final deliverable is a standalone Android application distributed as a signed release APK. The repository now includes an initial native Android shell. The next milestones are engine integration, device testing, release signing, and a production-ready APK.
+The planned final deliverable is a standalone Android application distributed as a signed release APK. The native app now runs a preliminary Kotlin analysis engine entirely on-device without a network connection. Next milestones are improving linguistic accuracy, adding automated Android unit tests, device testing, release signing, and a production-ready APK.
 
 ## Scope and limitations
 

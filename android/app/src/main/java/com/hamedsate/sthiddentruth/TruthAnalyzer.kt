@@ -36,14 +36,14 @@ object TruthAnalyzer {
 
     private val uncertaintyTerms = listOf(
         "maybe", "perhaps", "possibly", "probably", "might", "could", "allegedly",
-        "apparently", "seems", "suggests", "unclear", "unknown", "it is possible",
+        "apparently", "seems", "suggests", "unclear", "unknown", "it is possible", "should",
         "احتمالا", "احتمالاً", "شاید", "ممکن", "ممکن است", "احتمالی",
         "ظاهرا", "ظاهراً", "گفته می شود", "نامشخص", "بعید است", "به نظر می رسد"
     )
 
     private val claimCueTokens = setOf(
         "is", "are", "was", "were", "will", "can", "must", "has", "have", "not",
-        "never", "است", "هست", "نیست", "نیستند", "بود", "بودند", "شد",
+        "never", "proves", "shows", "causes", "always", "all", "none", "است", "هست", "نیست", "نیستند", "بود", "بودند", "شد",
         "می‌شود", "خواهد", "باید", "هرگز", "همیشه", "دارند", "دارد", "داشت"
     )
 
@@ -155,9 +155,9 @@ object TruthAnalyzer {
 
                 val shared = firstTokens.intersect(secondTokens).sorted()
                 val overlap = shared.size
-                val denominator = minOf(firstTokens.size, secondTokens.size)
-                val similarity = if (denominator == 0) 0.0 else overlap.toDouble() / denominator
-                if (overlap >= 2 && similarity >= 0.55) {
+                val unionSize = firstTokens.union(secondTokens).size
+                val similarity = if (unionSize == 0) 0.0 else overlap.toDouble() / unionSize
+                if (overlap >= 2 && similarity >= 0.6) {
                     results += ContradictionCandidate(first, second, overlap, shared, similarity)
                 }
             }

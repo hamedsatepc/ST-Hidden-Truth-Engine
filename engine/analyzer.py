@@ -5,9 +5,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-UNCERTAINTY = re.compile(r"\\b(maybe|perhaps|possibly|probably|allegedly|apparently|might|could|should|seems|suggests|unclear)\\b|شاید|احتمالا|احتمالاً|ظاهراً|ظاهرا|ممکن است", re.I)
-CLAIM_MARKERS = re.compile(r"\\b(is|are|was|were|will|proves|shows|causes|always|never|all|none)\\b|است|هست|نیست|همیشه|هرگز|ثابت می‌کند|نشان می‌دهد", re.I)
-TOKEN = re.compile(r"[\\wآ-ی]+", re.UNICODE)
+UNCERTAINTY = re.compile(r"\b(maybe|perhaps|possibly|probably|allegedly|apparently|might|could|should|seems|suggests|unclear)\b|شاید|احتمالا|احتمالاً|ظاهراً|ظاهرا|ممکن است", re.I)
+CLAIM_MARKERS = re.compile(r"\b(is|are|was|were|will|proves|shows|causes|always|never|all|none)\b|است|هست|نیست|همیشه|هرگز|ثابت می‌کند|نشان می‌دهد", re.I)
+TOKEN = re.compile(r"[\wآ-ی]+", re.UNICODE)
 STOP = set("the and for that with this from have are was were has had not but you your their they them then than into about after before when where what which who will would could should can may might must also there here".split())
 
 def analyze(text: str) -> dict:
@@ -37,7 +37,7 @@ def main():
     if not text.strip():
         parser.error("input text is empty")
     report = analyze(text)
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Analysis report written to {args.output}")
 
 if __name__ == "__main__":

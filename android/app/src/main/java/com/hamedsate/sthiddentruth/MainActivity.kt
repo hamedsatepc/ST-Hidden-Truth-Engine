@@ -70,12 +70,14 @@ private fun STTruthApp() {
     var braveKeyDraft by remember { mutableStateOf("") }
     var evidenceQuery by rememberSaveable { mutableStateOf("") }
     var evidenceSources by remember { mutableStateOf<List<EvidenceSource>>(emptyList()) }
+    var evidenceAssessments by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var evidenceError by remember { mutableStateOf<String?>(null) }
     var isSearchingEvidence by remember { mutableStateOf(false) }
 
     fun clearEvidenceResults() {
         evidenceQuery = ""
         evidenceSources = emptyList()
+        evidenceAssessments = emptyMap()
         evidenceError = null
     }
 
@@ -84,6 +86,7 @@ private fun STTruthApp() {
         if (query.isBlank() || isSearchingEvidence) return
         evidenceQuery = query
         evidenceSources = emptyList()
+        evidenceAssessments = emptyMap()
         evidenceError = null
         val useBraveSnapshot = useBrave
         val queryLanguage = if (query.any { it in '\u0600'..'\u06FF' }) "fa" else "en"
@@ -524,6 +527,14 @@ private fun STTruthApp() {
                             EvidenceSearchCard(
                                 query = evidenceQuery,
                                 sources = evidenceSources,
+                                assessments = evidenceAssessments,
+                                onAssess = { url, assessment ->
+                                    evidenceAssessments = if (assessment == null) {
+                                        evidenceAssessments - url
+                                    } else {
+                                        evidenceAssessments + (url to assessment)
+                                    }
+                                },
                                 error = evidenceError,
                                 isLoading = isSearchingEvidence,
                                 background = glass,
@@ -534,6 +545,7 @@ private fun STTruthApp() {
                                 onClear = {
                                     evidenceQuery = ""
                                     evidenceSources = emptyList()
+                                    evidenceAssessments = emptyMap()
                                     evidenceError = null
                                 }
                             )
@@ -954,6 +966,8 @@ private fun ClaimListCard(
 private fun EvidenceSearchCard(
     query: String,
     sources: List<EvidenceSource>,
+    assessments: Map<String, String>,
+    onAssess: (String, String?) -> Unit,
     error: String?,
     isLoading: Boolean,
     background: Color,
@@ -1017,6 +1031,46 @@ private fun EvidenceSearchCard(
                 contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
             ) {
                 Text(if (isFa) "بازکردن منبع ↗" else "Open source ↗", fontSize = 11.sp)
+            }
+            Text(
+                if (isFa) "ارزیابی دستی منبع (پس از مطالعه)"
+                else "Your assessment (after reading the source)",
+                color = muted,
+                fontSize = 10.sp
+            )
+            val selectedAssessment = assessments[source.url]
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                listOf("supports", "opposes", "context").forEach { assessment ->
+                    TextButton(
+                        onClick = {
+                            onAssess(
+                                source.url,
+                                if (selectedAssessment == assessment) null else assessment
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            when (assessment) {
+                                "supports" -> if (isFa) "مؤید" else "Supports"
+                                "opposes" -> if (isFa) "مخالف" else "Opposes"
+                                else -> if (isFa) "زمینه‌ای" else "Context"
+                            },
+                            color = if (selectedAssessment == assessment) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                muted
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = if (selectedAssessment == assessment) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }

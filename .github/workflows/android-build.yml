@@ -1,4 +1,7 @@
 name: Android APK build
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
@@ -11,13 +14,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
       - name: Configure optional release signing
@@ -51,9 +55,31 @@ jobs:
         run: |
           set -euo pipefail
           test -s android/app/build/outputs/apk/debug/app-debug.apk
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
           RELEASE_APK="$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "${RELEASE_APK}"
           test -s "${RELEASE_APK}"
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER=""
+          if [[ -n "${SDK_ROOT}" && -d "${SDK_ROOT}/build-tools" ]]; then
+            APKSIGNER="$(find "${SDK_ROOT}/build-tools" -type f -name apksigner -print | sort -V | tail -n1)"
+          fi
+          if [[ -n "${APKSIGNER}" && -x "${APKSIGNER}" ]]; then
+            "${APKSIGNER}" verify "${DEBUG_APK}"
+            echo "Debug APK signature: verified." >> "${GITHUB_STEP_SUMMARY}"
+            if [[ "${RELEASE_SIGNED}" == "true" ]]; then
+              "${APKSIGNER}" verify "${RELEASE_APK}"
+              echo "Release APK signature: verified." >> "${GITHUB_STEP_SUMMARY}"
+            fi
+          else
+            echo "Warning: apksigner was not found on the runner; APK files were checked for non-empty build outputs." >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+          sha256sum "${DEBUG_APK}" "${RELEASE_APK}" > android-apk-sha256.txt
+          echo "SHA-256 checksums:" >> "${GITHUB_STEP_SUMMARY}"
+          cat android-apk-sha256.txt >> "${GITHUB_STEP_SUMMARY}"
+
           if [[ "${RELEASE_SIGNED}" == "true" ]]; then
             echo "Release APK: signed with the configured private keystore." >> "${GITHUB_STEP_SUMMARY}"
           else
@@ -65,15 +91,22 @@ jobs:
           test -n "${VERSION_NAME}"
           test -n "${VERSION_CODE}"
           echo "Version: ${VERSION_NAME} (versionCode ${VERSION_CODE})" >> "${GITHUB_STEP_SUMMARY}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: st-hidden-truth-engine-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: st-hidden-truth-engine-release-apk
           path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: st-hidden-truth-engine-checksums
+          path: android-apk-sha256.txt
           if-no-files-found: error
           retention-days: 30

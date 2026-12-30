@@ -8,7 +8,8 @@ object ReportFormatter {
     fun toPlainText(
         report: AnalysisReport,
         persian: Boolean = false,
-        evidenceSources: List<EvidenceSource> = emptyList()
+        evidenceSources: List<EvidenceSource> = emptyList(),
+        evidenceAssessments: Map<String, String> = emptyMap()
     ): String {
         val out = StringBuilder()
         if (persian) {
@@ -111,6 +112,16 @@ object ReportFormatter {
                     out.appendLine("   " + source.snippet)
                 }
                 out.appendLine("   " + source.url)
+                val assessment = evidenceAssessments[source.url]
+                if (assessment != null) {
+                    out.appendLine(
+                        "   " + when (assessment) {
+                            "supports" -> if (persian) "ارزیابی دستی کاربر: مؤید ادعا" else "User assessment: Supports the claim"
+                            "opposes" -> if (persian) "ارزیابی دستی کاربر: مخالف ادعا" else "User assessment: Opposes the claim"
+                            else -> if (persian) "ارزیابی دستی کاربر: اطلاعات زمینه‌ای" else "User assessment: Context only"
+                        }
+                    )
+                }
             }
             out.appendLine()
             out.appendLine(

@@ -62,11 +62,6 @@ private fun STTruthApp() {
     var persianUi by remember { mutableStateOf(preferences.getBoolean("persian_ui", true)) }
     fun label(fa: String, en: String) = if (persianUi) fa else en
 
-    fun clearEvidenceResults() {
-        evidenceQuery = ""
-        evidenceSources = emptyList()
-        evidenceError = null
-    }
     var report by remember { mutableStateOf<AnalysisReport?>(null) }
     var isAnalyzing by remember { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -77,6 +72,12 @@ private fun STTruthApp() {
     var evidenceSources by remember { mutableStateOf<List<EvidenceSource>>(emptyList()) }
     var evidenceError by remember { mutableStateOf<String?>(null) }
     var isSearchingEvidence by remember { mutableStateOf(false) }
+
+    fun clearEvidenceResults() {
+        evidenceQuery = ""
+        evidenceSources = emptyList()
+        evidenceError = null
+    }
 
     fun searchForClaim(claim: String) {
         val query = claim.trim().take(600)

@@ -655,7 +655,7 @@ private fun TextSignalCard(
             items.forEach { item ->
                 Divider(color = muted.copy(alpha = 0.18f))
                 Text(
-                    if (isFa) "جمله \${item.sentenceIndex}" else "Sentence \${item.sentenceIndex}",
+                    if (isFa) "جمله ${item.sentenceIndex}" else "Sentence ${item.sentenceIndex}",
                     color = muted,
                     fontSize = 10.sp
                 )
@@ -692,7 +692,7 @@ private fun NumericStatementCard(
             items.forEach { item ->
                 Divider(color = muted.copy(alpha = 0.18f))
                 Text(
-                    if (isFa) "جمله \${item.sentenceIndex}" else "Sentence \${item.sentenceIndex}",
+                    if (isFa) "جمله ${item.sentenceIndex}" else "Sentence ${item.sentenceIndex}",
                     color = muted,
                     fontSize = 10.sp
                 )
@@ -729,7 +729,7 @@ private fun SimilarSentencesCard(
             items.forEach { item ->
                 Divider(color = muted.copy(alpha = 0.18f))
                 Text(
-                    if (isFa) "جمله‌های \${item.firstIndex} و \${item.secondIndex}" else "Sentences \${item.firstIndex} and \${item.secondIndex}",
+                    if (isFa) "جمله‌های ${item.firstIndex} و ${item.secondIndex}" else "Sentences ${item.firstIndex} and ${item.secondIndex}",
                     color = muted,
                     fontSize = 10.sp
                 )

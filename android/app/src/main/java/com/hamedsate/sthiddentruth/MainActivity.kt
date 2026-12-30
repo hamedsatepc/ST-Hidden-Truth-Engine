@@ -69,6 +69,7 @@ private fun STTruthApp() {
     var hasBraveKey by remember { mutableStateOf(runCatching { EncryptedSecretStore.hasSecret(context) }.getOrDefault(false)) }
     var braveKeyDraft by remember { mutableStateOf("") }
     var evidenceQuery by rememberSaveable { mutableStateOf("") }
+    var manualSearchDraft by rememberSaveable { mutableStateOf("") }
     var evidenceSources by remember { mutableStateOf<List<EvidenceSource>>(emptyList()) }
     var evidenceAssessments by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var evidenceError by remember { mutableStateOf<String?>(null) }
@@ -520,6 +521,8 @@ private fun STTruthApp() {
                             muted = muted,
                             isFa = persianUi,
                             isSearching = isSearchingEvidence,
+                            customQuery = manualSearchDraft,
+                            onCustomQueryChange = { manualSearchDraft = it.take(600) },
                             onSearch = ::searchForClaim
                         )
 
@@ -922,6 +925,8 @@ private fun ClaimListCard(
     muted: Color,
     isFa: Boolean,
     isSearching: Boolean,
+    customQuery: String,
+    onCustomQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit
 ) {
     GlassCard(background) {
@@ -958,6 +963,35 @@ private fun ClaimListCard(
                     }
                 }
             }
+        }
+        HorizontalDivider(color = muted.copy(alpha = 0.16f))
+        Text(
+            if (isFa) "جست‌وجوی دستی عبارت دلخواه" else "Search a custom phrase",
+            color = foreground,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp
+        )
+        OutlinedTextField(
+            value = customQuery,
+            onValueChange = onCustomQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = false,
+            minLines = 1,
+            maxLines = 3,
+            placeholder = {
+                Text(
+                    if (isFa) "فقط عبارت یا سؤال موردنظر را وارد کن…"
+                    else "Enter only the phrase or question you want to search…"
+                )
+            }
+        )
+        Button(
+            onClick = { onSearch(customQuery) },
+            enabled = !isSearching && customQuery.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(if (isFa) "جست‌وجوی عبارت" else "Search phrase")
         }
     }
 }

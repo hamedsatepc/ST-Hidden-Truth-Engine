@@ -5,7 +5,11 @@ package com.hamedsate.sthiddentruth
  * The original input is intentionally not appended to the report.
  */
 object ReportFormatter {
-    fun toPlainText(report: AnalysisReport, persian: Boolean = false): String {
+    fun toPlainText(
+        report: AnalysisReport,
+        persian: Boolean = false,
+        evidenceSources: List<EvidenceSource> = emptyList()
+    ): String {
         val out = StringBuilder()
         if (persian) {
             out.appendLine("گزارش موتور ST Hidden Truth Engine")
@@ -95,6 +99,27 @@ object ReportFormatter {
             }
             out.appendLine()
             out.appendLine("Limitation: This report does not verify claims. Signals are extracted from language patterns and word comparisons; results can be wrong and require human review and independent sources.")
+        }
+        if (evidenceSources.isNotEmpty()) {
+            out.appendLine()
+            out.appendLine()
+            out.appendLine(if (persian) "منابع بررسی‌شده" else "Retrieved sources")
+            evidenceSources.forEachIndexed { index, source ->
+                out.appendLine((index + 1).toString() + ". " + source.title)
+                out.appendLine("   " + source.domain)
+                if (source.snippet.isNotBlank()) {
+                    out.appendLine("   " + source.snippet)
+                }
+                out.appendLine("   " + source.url)
+            }
+            out.appendLine()
+            out.appendLine(
+                if (persian) {
+                    "یادآوری: یافتن یک صفحه در نتایج جست‌وجو، تأییدکننده ادعا نیست. محتوای کامل منبع، تاریخ، نویسنده و شواهد مستقل را بررسی کنید."
+                } else {
+                    "Reminder: A search result is not proof of a claim. Review the full source, date, author, and independent corroborating evidence."
+                }
+            )
         }
         return out.toString().trim()
     }

@@ -77,7 +77,10 @@ object TruthAnalyzer {
 
         val claims = sentences.filter { sentence ->
             val tokens = tokenize(sentence)
-            tokens.size >= 4 && tokens.any { it in claimCueTokens }
+            tokens.size >= 4 && (
+                tokens.any { it in claimCueTokens || it.startsWith("نمی") } ||
+                    englishNegation.containsMatchIn(sentence)
+            )
         }.distinct()
 
         val phraseText = normalized.replace('\u200C', ' ')

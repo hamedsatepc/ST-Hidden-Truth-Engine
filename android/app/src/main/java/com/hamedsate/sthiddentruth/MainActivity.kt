@@ -61,6 +61,12 @@ private fun STTruthApp() {
     var dark by remember { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
     var persianUi by remember { mutableStateOf(preferences.getBoolean("persian_ui", true)) }
     fun label(fa: String, en: String) = if (persianUi) fa else en
+
+    fun clearEvidenceResults() {
+        evidenceQuery = ""
+        evidenceSources = emptyList()
+        evidenceError = null
+    }
     var report by remember { mutableStateOf<AnalysisReport?>(null) }
     var isAnalyzing by remember { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -288,6 +294,7 @@ private fun STTruthApp() {
                                 if (updated.length <= MAX_INPUT_LENGTH) {
                                     text = updated
                                     report = null
+                                    clearEvidenceResults()
                                 }
                             },
                             modifier = Modifier
@@ -324,6 +331,7 @@ private fun STTruthApp() {
                                     } else {
                                         text = pasted.take(MAX_INPUT_LENGTH)
                                         report = null
+                                        clearEvidenceResults()
                                         if (pasted.length > MAX_INPUT_LENGTH) {
                                             Toast.makeText(
                                                 context,
@@ -339,6 +347,7 @@ private fun STTruthApp() {
                                 onClick = {
                                     text = SAMPLE_TEXT
                                     report = null
+                                    clearEvidenceResults()
                                 },
                                 enabled = !isAnalyzing
                             ) { Text(label("نمونه", "Sample"), color = foreground, fontSize = 12.sp) }
@@ -346,6 +355,7 @@ private fun STTruthApp() {
                                 onClick = {
                                     text = ""
                                     report = null
+                                    clearEvidenceResults()
                                 },
                                 enabled = text.isNotEmpty() && !isAnalyzing
                             ) { Text(label("پاک‌کردن", "Clear"), color = muted, fontSize = 12.sp) }
@@ -356,6 +366,7 @@ private fun STTruthApp() {
                                 scope.launch {
                                     isAnalyzing = true
                                     report = null
+                                    clearEvidenceResults()
                                     try {
                                         report = withContext(Dispatchers.Default) {
                                             TruthAnalyzer.analyze(inputSnapshot)
@@ -505,7 +516,6 @@ private fun STTruthApp() {
                             muted = muted,
                             isFa = persianUi,
                             isSearching = isSearchingEvidence,
-                            fallbackQuery = text,
                             onSearch = ::searchForClaim
                         )
 
@@ -899,24 +909,17 @@ private fun ClaimListCard(
     muted: Color,
     isFa: Boolean,
     isSearching: Boolean,
-    fallbackQuery: String,
     onSearch: (String) -> Unit
 ) {
     GlassCard(background) {
         Text(title, color = foreground, fontWeight = FontWeight.SemiBold)
         if (items.isEmpty()) {
             Text(
-                if (isFa) "ادعای مشخصی با قواعد فعلی استخراج نشد. می‌توانی کل متن را جست‌وجو کنی."
-                else "No claims matched the current rules. You can search the full text.",
+                if (isFa) "ادعای مشخصی با قواعد فعلی استخراج نشد. برای جست‌وجوی وب، متن را دقیق‌تر کن تا ادعای مشخصی شناسایی شود."
+                else "No claims matched the current rules. Refine the text so a specific claim can be selected for source search.",
                 color = muted,
                 fontSize = 13.sp
             )
-            TextButton(
-                onClick = { onSearch(fallbackQuery) },
-                enabled = !isSearching && fallbackQuery.isNotBlank()
-            ) {
-                Text(if (isFa) "جست‌وجوی کل متن" else "Search full text")
-            }
         } else {
             items.forEachIndexed { index, claim ->
                 HorizontalDivider(color = muted.copy(alpha = 0.16f))

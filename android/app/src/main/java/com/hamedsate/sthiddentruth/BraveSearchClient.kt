@@ -34,6 +34,7 @@ object BraveSearchClient {
         )
         val connection = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
+            instanceFollowRedirects = false
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
             setRequestProperty("Accept", "application/json")
@@ -69,9 +70,8 @@ object BraveSearchClient {
             for (index in 0 until minOf(results.length(), MAX_RESULTS)) {
                 val item = results.optJSONObject(index) ?: continue
                 val link = item.optString("url").trim()
-                if (!link.startsWith("https://")) continue
-
                 val uri = runCatching { URI(link) }.getOrNull()
+                if (uri?.scheme != "https" || uri.host.isNullOrBlank() || uri.userInfo != null) continue
                 val profile = item.optJSONObject("profile")
                 val domain = profile?.optString("long_name")
                     ?.takeIf { it.isNotBlank() }

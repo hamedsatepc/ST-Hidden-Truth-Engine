@@ -10,7 +10,7 @@ from engine.text_utils import normalize_text, split_sentences, tokenize
 
 UNCERTAINTY_TERMS = (
     "maybe", "perhaps", "possibly", "probably", "allegedly", "apparently",
-    "might", "could", "should", "seems", "suggests", "unclear", "unknown",
+    "might", "could", "should", "seems", "suggests", "unclear", "unknown", "it is possible",
     "احتمالا", "احتمالاً", "شاید", "ممکن", "ممکن است", "احتمالی",
     "ظاهرا", "ظاهراً", "گفته می شود", "نامشخص", "بعید است", "به نظر می رسد",
 )

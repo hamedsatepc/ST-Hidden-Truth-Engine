@@ -2,6 +2,25 @@
 
 All notable project changes are recorded here.
 
+## 0.4.0 — 2026-12-30
+
+### Analysis engine
+- Added sentence-indexed absolute-language, causal-language, and source-attribution signals with matched terms.
+- Added numeric-statement extraction and Persian/Arabic digit normalization in the report.
+- Added paragraph counts and average sentence length.
+- Added near-duplicate sentence candidates with sentence positions and shared terms.
+- Expanded Python JSON output to expose the same new signal categories.
+
+### Android experience
+- Expanded the report dashboard with dedicated evidence-signal cards.
+- Added sentence references and matched-term explanations to signal cards.
+- Expanded copy/share reports with the additional findings.
+- Bumped the Android app to version 0.4.0 (versionCode 5).
+
+### Quality
+- Added regression tests for Persian and English marker extraction, numbers, paragraph metrics, and duplicate sentences.
+- Kept the analysis on-device and did not add network access or external claim verification.
+
 ## 0.3.1 — 2026-12-30
 
 ### Android

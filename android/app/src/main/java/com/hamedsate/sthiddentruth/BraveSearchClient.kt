@@ -63,8 +63,20 @@ object BraveSearchClient {
         }
     }
 
-    internal fun normalizeQuery(query: String): String =
-        query.trim().take(600).split(Regex("\\s+")).take(75).joinToString(" ")
+    internal fun normalizeQuery(query: String): String {
+        val result = StringBuilder()
+        val words = query.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        for (word in words.take(75)) {
+            if (result.isEmpty() && word.length > 600) {
+                return word.take(600)
+            }
+            val extraLength = word.length + if (result.isEmpty()) 0 else 1
+            if (result.length + extraLength > 600) break
+            if (result.isNotEmpty()) result.append(' ')
+            result.append(word)
+        }
+        return result.toString()
+    }
 
     internal fun parseResponse(json: String): List<EvidenceSource> {
         val web = JSONObject(json).optJSONObject("web") ?: return emptyList()

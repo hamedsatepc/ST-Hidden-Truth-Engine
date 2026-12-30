@@ -427,7 +427,7 @@ private fun STTruthApp() {
                             ) { Text(label("کپی گزارش", "Copy report"), color = foreground, fontSize = 12.sp) }
                             TextButton(
                                 onClick = {
-                                    val formatted = ReportFormatter.toPlainText(result, persianUi)
+                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources)
                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         putExtra(Intent.EXTRA_SUBJECT, "ST Hidden Truth Engine report")
@@ -1001,7 +1001,7 @@ private fun EvidenceSearchCard(
                 fontSize = 13.sp
             )
             Text(
-                source.domain + if (source.publishedAt.isNotBlank()) " • " + source.publishedAt else "",
+                source.provider + " • " + source.domain + if (source.publishedAt.isNotBlank()) " • " + source.publishedAt else "",
                 color = muted,
                 fontSize = 10.sp
             )

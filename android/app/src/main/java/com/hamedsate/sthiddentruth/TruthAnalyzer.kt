@@ -37,8 +37,8 @@ object TruthAnalyzer {
     private val uncertaintyTerms = listOf(
         "maybe", "perhaps", "possibly", "probably", "might", "could", "allegedly",
         "apparently", "seems", "suggests", "unclear", "unknown", "it is possible",
-        "احتمالا", "احتمالاً", "شاید", "ممکن", "احتمالی",
-        "ظاهرا", "ظاهراً", "گفته می شود", "نامشخص", "شواهد"
+        "احتمالا", "احتمالاً", "شاید", "ممکن", "ممکن است", "احتمالی",
+        "ظاهرا", "ظاهراً", "گفته می شود", "نامشخص", "بعید است", "به نظر می رسد"
     )
 
     private val claimCueTokens = setOf(
@@ -133,8 +133,6 @@ object TruthAnalyzer {
     }
 
     private fun containsTerm(text: String, term: String): Boolean {
-        val isPersianOrArabic = term.any { it in '\u0600'..'\u06FF' }
-        if (isPersianOrArabic) return text.contains(term.lowercase(Locale.ROOT))
         val pattern = "(?<![\\p{L}\\p{N}])" + Regex.escape(term) + "(?![\\p{L}\\p{N}])"
         return Regex(pattern, RegexOption.IGNORE_CASE).containsMatchIn(text)
     }

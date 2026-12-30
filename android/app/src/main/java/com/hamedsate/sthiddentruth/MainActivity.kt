@@ -74,8 +74,11 @@ private fun STTruthApp() {
     var evidenceAssessments by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var evidenceError by remember { mutableStateOf<String?>(null) }
     var isSearchingEvidence by remember { mutableStateOf(false) }
+    var evidenceSearchGeneration by remember { mutableStateOf(0) }
 
     fun clearEvidenceResults() {
+        evidenceSearchGeneration += 1
+        isSearchingEvidence = false
         evidenceQuery = ""
         evidenceSources = emptyList()
         evidenceAssessments = emptyMap()
@@ -91,15 +94,20 @@ private fun STTruthApp() {
             trimmed.take(300)
         }
         if (query.isBlank() || isSearchingEvidence) return
+
+        evidenceSearchGeneration += 1
+        val requestGeneration = evidenceSearchGeneration
         evidenceQuery = query
         evidenceSources = emptyList()
         evidenceAssessments = emptyMap()
         evidenceError = null
         val queryLanguage = if (query.any { it in '\u0600'..'\u06FF' }) "fa" else "en"
         scope.launch {
-            isSearchingEvidence = true
+            if (requestGeneration == evidenceSearchGeneration) {
+                isSearchingEvidence = true
+            }
             try {
-                evidenceSources = withContext(Dispatchers.IO) {
+                val results = withContext(Dispatchers.IO) {
                     if (useBraveSnapshot) {
                         val secret = EncryptedSecretStore.read(context).orEmpty()
                         BraveSearchClient.search(query, secret, queryLanguage)
@@ -107,23 +115,30 @@ private fun STTruthApp() {
                         WikipediaSearchClient.search(query, queryLanguage)
                     }
                 }
-                if (evidenceSources.isEmpty()) {
-                    evidenceError = label(
-                        "منبعی پیدا نشد. عبارت جست‌وجو را کوتاه‌تر یا دقیق‌تر کن.",
-                        "No sources found. Try a shorter or more specific query."
-                    )
+                if (requestGeneration == evidenceSearchGeneration) {
+                    evidenceSources = results
+                    if (results.isEmpty()) {
+                        evidenceError = label(
+                            "منبعی پیدا نشد. عبارت جست‌وجو را کوتاه‌تر یا دقیق‌تر کن.",
+                            "No sources found. Try a shorter or more specific query."
+                        )
+                    }
                 }
             } catch (error: Exception) {
-                evidenceError = when {
-                    error.message?.contains("API key", true) == true ->
-                        label("کلید API معتبر نیست یا در تنظیمات ثبت نشده است.", "The API key is missing or invalid.")
-                    error.message?.contains("quota", true) == true ||
-                        error.message?.contains("rate limit", true) == true ->
-                        label("سهمیه جست‌وجو تمام شده یا محدودیت درخواست فعال است.", "Search quota or rate limit was reached.")
-                    else -> label("جست‌وجو ناموفق بود. اتصال اینترنت و تنظیمات سرویس را بررسی کن.", "Search failed. Check your internet connection and provider settings.")
+                if (requestGeneration == evidenceSearchGeneration) {
+                    evidenceError = when {
+                        error.message?.contains("API key", true) == true ->
+                            label("کلید API معتبر نیست یا در تنظیمات ثبت نشده است.", "The API key is missing or invalid.")
+                        error.message?.contains("quota", true) == true ||
+                            error.message?.contains("rate limit", true) == true ->
+                            label("سهمیه جست‌وجو تمام شده یا محدودیت درخواست فعال است.", "Search quota or rate limit was reached.")
+                        else -> label("جست‌وجو ناموفق بود. اتصال اینترنت و تنظیمات سرویس را بررسی کن.", "Search failed. Check your internet connection and provider settings.")
+                    }
                 }
             } finally {
-                isSearchingEvidence = false
+                if (requestGeneration == evidenceSearchGeneration) {
+                    isSearchingEvidence = false
+                }
             }
         }
     }
@@ -550,12 +565,7 @@ private fun STTruthApp() {
                                 muted = muted,
                                 isFa = persianUi,
                                 onOpen = ::openEvidence,
-                                onClear = {
-                                    evidenceQuery = ""
-                                    evidenceSources = emptyList()
-                                    evidenceAssessments = emptyMap()
-                                    evidenceError = null
-                                }
+                                onClear = ::clearEvidenceResults
                             )
                         }
 

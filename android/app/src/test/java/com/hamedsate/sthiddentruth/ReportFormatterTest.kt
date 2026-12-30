@@ -51,6 +51,29 @@ class ReportFormatterTest {
     }
 
     @Test
+    fun exportsUserAssignedEvidenceAssessmentWithoutCallingItAnAutomatedVerdict() {
+        val report = TruthAnalyzer.analyze("The engine is active today.")
+        val source = EvidenceSource(
+            title = "Independent research",
+            url = "https://example.org/research",
+            snippet = "A supporting excerpt.",
+            domain = "example.org",
+            publishedAt = "2026-12-20",
+            provider = "Brave Search"
+        )
+        val formatted = ReportFormatter.toPlainText(
+            report,
+            persian = false,
+            evidenceSources = listOf(source),
+            evidenceAssessments = mapOf(source.url to "supports")
+        )
+
+        assertTrue(formatted.contains("User assessment: Supports the claim"))
+        assertTrue(formatted.contains("search result is not proof"))
+        assertTrue(formatted.contains("Independent research"))
+    }
+
+    @Test
     fun createsPersianReport() {
         val report = TruthAnalyzer.analyze("تهران پایتخت ایران است. تهران پایتخت ایران نیست.")
         val formatted = ReportFormatter.toPlainText(report, persian = true)

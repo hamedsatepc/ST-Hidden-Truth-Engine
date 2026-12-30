@@ -56,6 +56,7 @@ class TruthAnalyzerTest {
         assertEquals(1, report.contradictionCandidates.size)
         assertTrue(report.contradictionCandidates.first().overlap >= 2)
         assertTrue(report.contradictionCandidates.first().sharedTerms.contains("تهران"))
+        assertEquals(1.0, report.contradictionCandidates.first().similarity, 0.0001)
     }
 
     @Test
@@ -69,6 +70,14 @@ class TruthAnalyzerTest {
     fun recognizesPersianZwnjVerbClaim() {
         val report = TruthAnalyzer.analyze("این دستگاه به‌صورت خودکار فعال می‌شود.")
         assertEquals(1, report.potentialClaims.size)
+    }
+
+    @Test
+    fun rejectsPairsBelowJaccardOverlapThreshold() {
+        val report = TruthAnalyzer.analyze(
+            "The engine is active today. The engine is not active today under all operating conditions."
+        )
+        assertTrue(report.contradictionCandidates.isEmpty())
     }
 
     @Test

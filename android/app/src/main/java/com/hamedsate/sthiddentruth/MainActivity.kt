@@ -86,7 +86,7 @@ private fun STTruthApp() {
         val useBraveSnapshot = useBrave
         val trimmed = claim.trim()
         val query = if (useBraveSnapshot) {
-            trimmed.take(600).split(Regex("\\s+")).take(75).joinToString(" ")
+            BraveSearchClient.normalizeQuery(trimmed)
         } else {
             trimmed.take(300)
         }

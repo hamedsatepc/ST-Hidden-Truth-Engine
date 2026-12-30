@@ -1,0 +1,36 @@
+# Changelog
+
+All notable project changes are recorded here.
+
+## 0.3.1 — 2026-12-30
+
+### Android
+- Added Persian and English interface switching.
+- Added persistent light/dark theme preference.
+- Added paste, sample-text, clear, and character-limit safeguards.
+- Moved analysis off the UI thread and added visible analysis state.
+- Added local report copy and share actions.
+- Added adaptive launcher artwork and right-to-left layout support.
+- Added system safe-area insets for modern Android devices.
+- Added shared-term and Jaccard-overlap details to contradiction candidates.
+- Explicitly labels contradiction candidates as low-confidence review leads.
+
+### Analysis
+- Improved Arabic/Persian Unicode normalization and numeral handling.
+- Preserved zero-width non-joiner compounds during tokenization.
+- Improved Persian and English uncertainty cues and negation handling.
+- Aligned contradiction overlap scoring between Python and Android.
+
+### Quality and delivery
+- Added Android analyzer and report formatter unit tests.
+- Expanded Python regression tests for Persian and English edge cases.
+- Added debug and optimized release APK workflow artifacts.
+- Added optional release signing through GitHub Actions secrets.
+- Added ignore rules for signing material and build outputs.
+- Documented privacy boundaries, limitations, and release-signing steps.
+
+### Limitations
+- Analysis remains deterministic and rule-based.
+- The app does not search external sources or independently verify facts.
+- Claim extraction, uncertainty cues, repeated concepts, and contradiction candidates are heuristic signals requiring human review.
+- Release APKs remain unsigned until the repository's private signing secrets are configured.

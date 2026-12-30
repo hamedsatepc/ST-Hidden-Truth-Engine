@@ -1,0 +1,34 @@
+name: Analyze Text
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: Text to analyze (do not submit secrets or sensitive data)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run analysis
+        env:
+          INPUT_TEXT: ${{ inputs.text }}
+        run: |
+          python -c 'import os; from pathlib import Path; Path("input.txt").write_text(os.environ["INPUT_TEXT"], encoding="utf-8")'
+          python -m engine.analyzer --input input.txt --output report.json
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: st-hidden-truth-report
+          path: report.json
+          if-no-files-found: error
+          retention-days: 7

@@ -11,7 +11,8 @@ The native Android app is built with Kotlin and Jetpack Compose. Its current fea
 - On-device analysis on a background dispatcher. No account or network connection is required for the local analysis stage.
 - Optional online source discovery from extracted claims: Wikipedia search without an API key, or Brave Search API with a user-supplied key.
 - Online search is explicitly user-triggered from an individual claim. Only the selected claim text is sent to the configured provider, not the entire document.
-- Search result cards show source title, domain, snippet and link. Results can be opened in a browser and included in copied/shared reports.
+- Search result cards show source title, domain, snippet, available update/publication date and link. Results can be opened in a browser and included in copied/shared reports.
+- Users can manually annotate each opened source as supporting, opposing, or contextual, and include those user-assigned assessments and totals in their report.
 - Brave API credentials are encrypted locally with an AES-GCM key held by Android Keystore; the plaintext key is not stored in repository files or preferences.
 - Word, sentence, paragraph, and average sentence-length statistics.
 - Heuristic claim extraction and sentence-indexed uncertainty markers.

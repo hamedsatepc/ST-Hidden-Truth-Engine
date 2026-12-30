@@ -6,7 +6,9 @@ import java.util.Locale
 data class ContradictionCandidate(
     val first: String,
     val second: String,
-    val overlap: Int
+    val overlap: Int,
+    val sharedTerms: List<String>,
+    val similarity: Double
 )
 
 data class AnalysisReport(
@@ -27,10 +29,14 @@ data class AnalysisReport(
 object TruthAnalyzer {
     private val sentenceSplit = Regex("(?<=[.!?؟؛。])\\s+|\\n+")
     private val wordsRegex = Regex("[\\p{L}\\p{N}]+(?:\\x{200C}[\\p{L}\\p{N}]+)*")
+    private val englishNegation = Regex(
+        "\\b(?:not|never|no|cannot|can't|won't|isn't|aren't|wasn't|weren't|don't|doesn't|didn't)\\b",
+        RegexOption.IGNORE_CASE
+    )
 
     private val uncertaintyTerms = listOf(
         "maybe", "perhaps", "possibly", "probably", "might", "could", "allegedly",
-        "apparently", "seems", "suggests", "unclear", "unknown",
+        "apparently", "seems", "suggests", "unclear", "unknown", "it is possible",
         "احتمالا", "احتمالاً", "شاید", "ممکن", "احتمالی",
         "ظاهرا", "ظاهراً", "گفته می شود", "نامشخص", "شواهد"
     )
@@ -38,7 +44,7 @@ object TruthAnalyzer {
     private val claimCueTokens = setOf(
         "is", "are", "was", "were", "will", "can", "must", "has", "have", "not",
         "never", "است", "هست", "نیست", "نیستند", "بود", "بودند", "شد",
-        "می شود", "خواهد", "باید", "هرگز", "همیشه"
+        "می‌شود", "خواهد", "باید", "هرگز", "همیشه", "دارند", "دارد", "داشت"
     )
 
     private val stopWords = setOf(
@@ -48,7 +54,7 @@ object TruthAnalyzer {
         "we", "you", "i", "his", "her", "their", "our", "not", "no", "never",
         "یک", "و", "یا", "اما", "از", "به", "در", "با", "برای", "که", "این",
         "آن", "را", "است", "هست", "بود", "شد", "می", "شود", "خواهد", "باید",
-        "اگر", "تا", "هرگز", "همیشه"
+        "اگر", "تا", "هرگز", "همیشه", "نیست", "نیستند"
     )
 
     private val negationTokens = setOf(
@@ -78,7 +84,7 @@ object TruthAnalyzer {
             .replace(Regex("\\s+"), " ")
             .lowercase(Locale.ROOT)
         val uncertainty = uncertaintyTerms.filter { term ->
-            phraseText.contains(term.lowercase(Locale.ROOT))
+            containsTerm(phraseText, term)
         }.distinct()
 
         val concepts = words
@@ -109,10 +115,10 @@ object TruthAnalyzer {
         val result = StringBuilder(source.length)
         for (char in source) {
             when (char) {
-                '\u064A', '\u0649' -> result.append('\u06CC') // Arabic yeh -> Persian yeh
-                '\u0643' -> result.append('\u06A9')           // Arabic kaf -> Persian kaf
-                '\u0640' -> Unit                              // tatweel
-                in '\u064B'..'\u065F' -> Unit                 // Arabic diacritics
+                '\u064A', '\u0649' -> result.append('\u06CC')
+                '\u0643' -> result.append('\u06A9')
+                '\u0640' -> Unit
+                in '\u064B'..'\u065F' -> Unit
                 '\u0670' -> Unit
                 in '\u0660'..'\u0669' -> result.append(('0'.code + char.code - '\u0660'.code).toChar())
                 in '\u06F0'..'\u06F9' -> result.append(('0'.code + char.code - '\u06F0'.code).toChar())
@@ -121,6 +127,13 @@ object TruthAnalyzer {
             }
         }
         return result.toString()
+    }
+
+    private fun containsTerm(text: String, term: String): Boolean {
+        val isPersianOrArabic = term.any { it in '\u0600'..'\u06FF' }
+        if (isPersianOrArabic) return text.contains(term.lowercase(Locale.ROOT))
+        val pattern = "(?<![\\p{L}\\p{N}])" + Regex.escape(term) + "(?![\\p{L}\\p{N}])"
+        return Regex(pattern, RegexOption.IGNORE_CASE).containsMatchIn(text)
     }
 
     private fun tokenize(sentence: String): List<String> =
@@ -135,15 +148,16 @@ object TruthAnalyzer {
                 val first = claims[i]
                 val second = claims[j]
                 if (polarity(first) == polarity(second)) continue
-
                 val firstTokens = tokensForOverlap(first)
                 val secondTokens = tokensForOverlap(second)
                 if (firstTokens.isEmpty() || secondTokens.isEmpty()) continue
 
-                val overlap = firstTokens.intersect(secondTokens).size
-                val ratio = overlap.toDouble() / minOf(firstTokens.size, secondTokens.size)
-                if (overlap >= 2 && ratio >= 0.55) {
-                    results += ContradictionCandidate(first, second, overlap)
+                val shared = firstTokens.intersect(secondTokens).sorted()
+                val overlap = shared.size
+                val denominator = minOf(firstTokens.size, secondTokens.size)
+                val similarity = if (denominator == 0) 0.0 else overlap.toDouble() / denominator
+                if (overlap >= 2 && similarity >= 0.55) {
+                    results += ContradictionCandidate(first, second, overlap, shared, similarity)
                 }
             }
         }
@@ -151,20 +165,18 @@ object TruthAnalyzer {
     }
 
     private fun polarity(sentence: String): Boolean {
-        val tokens = tokenize(sentence)
-        return tokens.any { token ->
+        if (englishNegation.containsMatchIn(sentence)) return true
+        return tokenize(sentence).any { token ->
             token in negationTokens || token.startsWith("نمی") || token.startsWith("نخواهد")
         }
     }
 
     private fun tokensForOverlap(sentence: String): Set<String> =
-        tokenize(sentence)
-            .filter {
-                it.length >= 3 &&
-                    it !in stopWords &&
-                    it !in negationTokens &&
-                    !it.startsWith("نمی") &&
-                    !it.startsWith("نخواهد")
-            }
-            .toSet()
+        tokenize(sentence).filter {
+            it.length >= 3 &&
+                it !in stopWords &&
+                it !in negationTokens &&
+                !it.startsWith("نمی") &&
+                !it.startsWith("نخواهد")
+        }.toSet()
 }

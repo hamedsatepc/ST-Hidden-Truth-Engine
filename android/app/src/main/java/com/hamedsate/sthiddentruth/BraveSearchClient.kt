@@ -23,7 +23,7 @@ object BraveSearchClient {
         require(query.isNotBlank()) { "Search query is empty." }
         require(apiKey.isNotBlank()) { "Add your Brave Search API key in Settings." }
 
-        val safeQuery = query.trim().take(600).split(Regex("\\s+")).take(75).joinToString(" ")
+        val safeQuery = normalizeQuery(query)
         val searchLanguage = if (language == "fa") "fa" else "en"
         val uiLanguage = if (searchLanguage == "fa") "fa-IR" else "en-US"
         val url = URL(
@@ -62,6 +62,9 @@ object BraveSearchClient {
             connection.disconnect()
         }
     }
+
+    internal fun normalizeQuery(query: String): String =
+        query.trim().take(600).split(Regex("\\s+")).take(75).joinToString(" ")
 
     internal fun parseResponse(json: String): List<EvidenceSource> {
         val web = JSONObject(json).optJSONObject("web") ?: return emptyList()

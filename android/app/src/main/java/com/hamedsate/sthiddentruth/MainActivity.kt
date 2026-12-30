@@ -385,6 +385,25 @@ private fun STTruthApp() {
                             )
                         }
 
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            MetricCard(
+                                label("پاراگراف‌ها", "Paragraphs"),
+                                result.paragraphCount.toString(),
+                                glass,
+                                foreground,
+                                muted,
+                                Modifier.weight(1f)
+                            )
+                            MetricCard(
+                                label("میانگین واژه/جمله", "Avg. words/sentence"),
+                                String.format(java.util.Locale.ROOT, "%.1f", result.averageWordsPerSentence),
+                                glass,
+                                foreground,
+                                muted,
+                                Modifier.weight(1f)
+                            )
+                        }
+
                         ResultListCard(
                             label("ادعاهای احتمالی", "Potential claims"),
                             result.potentialClaims,
@@ -432,6 +451,51 @@ private fun STTruthApp() {
                                 fontSize = 11.sp
                             )
                         }
+
+                        TextSignalCard(
+                            label("زبان مطلق و قطعی", "ABSOLUTE-LANGUAGE SIGNALS"),
+                            result.absoluteLanguageSignals,
+                            glass,
+                            foreground,
+                            muted,
+                            persianUi
+                        )
+
+                        TextSignalCard(
+                            label("عبارت‌های علت‌ومعلولی", "CAUSAL-LANGUAGE SIGNALS"),
+                            result.causalSignals,
+                            glass,
+                            foreground,
+                            muted,
+                            persianUi
+                        )
+
+                        TextSignalCard(
+                            label("ارجاع به منابع و گزارش‌ها", "SOURCE-ATTRIBUTION SIGNALS"),
+                            result.attributionSignals,
+                            glass,
+                            foreground,
+                            muted,
+                            persianUi
+                        )
+
+                        NumericStatementCard(
+                            label("جمله‌های دارای عدد", "NUMERIC STATEMENTS"),
+                            result.numericStatements,
+                            glass,
+                            foreground,
+                            muted,
+                            persianUi
+                        )
+
+                        SimilarSentencesCard(
+                            label("جمله‌های بسیار مشابه", "NEAR-DUPLICATE SENTENCES"),
+                            result.similarSentenceCandidates,
+                            glass,
+                            foreground,
+                            muted,
+                            persianUi
+                        )
 
                         GlassCard(glass) {
                             Text(
@@ -519,7 +583,7 @@ private fun STTruthApp() {
                     }
 
                     Text(
-                        "ST HIDDEN TRUTH ENGINE • 0.3.1 • OFFLINE",
+                        "ST HIDDEN TRUTH ENGINE • 0.4.0 • OFFLINE",
                         color = muted,
                         fontSize = 10.sp,
                         modifier = Modifier.fillMaxWidth()
@@ -566,6 +630,125 @@ private fun MetricCard(
         ) {
             Text(value, color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(label, color = muted, fontSize = 10.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun TextSignalCard(
+    title: String,
+    items: List<TextSignal>,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean
+) {
+    GlassCard(background) {
+        Text(title, color = foreground, fontWeight = FontWeight.SemiBold)
+        if (items.isEmpty()) {
+            Text(
+                if (isFa) "نشانه‌ای از این نوع پیدا نشد." else "No signals of this type were found.",
+                color = muted,
+                fontSize = 13.sp
+            )
+        } else {
+            items.forEach { item ->
+                Divider(color = muted.copy(alpha = 0.18f))
+                Text(
+                    if (isFa) "جمله \${item.sentenceIndex}" else "Sentence \${item.sentenceIndex}",
+                    color = muted,
+                    fontSize = 10.sp
+                )
+                Text(item.sentence, color = foreground, fontSize = 13.sp)
+                Text(
+                    (if (isFa) "عبارت‌های شناسایی‌شده: " else "Matched terms: ") +
+                        item.matchedTerms.joinToString(if (isFa) "، " else ", "),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumericStatementCard(
+    title: String,
+    items: List<NumericStatement>,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean
+) {
+    GlassCard(background) {
+        Text(title, color = foreground, fontWeight = FontWeight.SemiBold)
+        if (items.isEmpty()) {
+            Text(
+                if (isFa) "جمله دارای عددی پیدا نشد." else "No numeric statements were found.",
+                color = muted,
+                fontSize = 13.sp
+            )
+        } else {
+            items.forEach { item ->
+                Divider(color = muted.copy(alpha = 0.18f))
+                Text(
+                    if (isFa) "جمله \${item.sentenceIndex}" else "Sentence \${item.sentenceIndex}",
+                    color = muted,
+                    fontSize = 10.sp
+                )
+                Text(item.sentence, color = foreground, fontSize = 13.sp)
+                Text(
+                    (if (isFa) "مقادیر: " else "Values: ") +
+                        item.numbers.joinToString(if (isFa) "، " else ", "),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimilarSentencesCard(
+    title: String,
+    items: List<SentenceSimilarityCandidate>,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean
+) {
+    GlassCard(background) {
+        Text(title, color = foreground, fontWeight = FontWeight.SemiBold)
+        if (items.isEmpty()) {
+            Text(
+                if (isFa) "جمله بسیار مشابهی پیدا نشد." else "No near-duplicate sentences were found.",
+                color = muted,
+                fontSize = 13.sp
+            )
+        } else {
+            items.forEach { item ->
+                Divider(color = muted.copy(alpha = 0.18f))
+                Text(
+                    if (isFa) "جمله‌های \${item.firstIndex} و \${item.secondIndex}" else "Sentences \${item.firstIndex} and \${item.secondIndex}",
+                    color = muted,
+                    fontSize = 10.sp
+                )
+                Text(item.first, color = foreground, fontSize = 13.sp)
+                Text("↔", color = muted)
+                Text(item.second, color = foreground, fontSize = 13.sp)
+                Text(
+                    (if (isFa) "واژه‌های مشترک: " else "Shared terms: ") +
+                        item.sharedTerms.joinToString(if (isFa) "، " else ", "),
+                    color = muted,
+                    fontSize = 11.sp
+                )
+                Text(
+                    (if (isFa) "شباهت واژگانی: " else "Lexical similarity: ") +
+                        (item.similarity * 100).toInt() + "%",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp
+                )
+            }
         }
     }
 }

@@ -1207,8 +1207,8 @@ private fun SettingsDialog(
                     }
                 }
                 Text(
-                    if (isFa) "کلید با Android Keystore رمزگذاری می‌شود. هنگام جست‌وجوی آنلاین، ادعای انتخاب‌شده و نه کل متن، برای سرویس انتخابی فرستاده می‌شود. هزینه و محدودیت سرویس تابع حساب ارائه‌دهنده است."
-                    else "The key is encrypted with Android Keystore at rest. Online searches send the selected claim, not the entire document. Provider fees and quotas depend on your account.",
+                    if (isFa) "کلید با Android Keystore رمزگذاری می‌شود. هنگام جست‌وجوی آنلاین فقط ادعا یا عبارت دلخواهی که خودت ارسال می‌کنی به سرویس انتخابی می‌رود، نه کل سند. هزینه و محدودیت سرویس تابع حساب ارائه‌دهنده است."
+                    else "The key is encrypted with Android Keystore at rest. Online searches send only the claim or custom phrase you submit, never the entire document. Provider fees and quotas depend on your account.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp
                 )

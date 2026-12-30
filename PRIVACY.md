@@ -1,0 +1,30 @@
+# Privacy and data handling
+
+ST Hidden Truth Engine has no ST-hosted backend, account system, telemetry pipeline, or advertising SDK.
+
+## Offline analysis
+
+The local analyzer processes text on the Android device. The complete input is not uploaded for local analysis. Analysis can be run without an internet connection.
+
+## Explicit online source search
+
+Online search is optional and is never started automatically. When a user taps Search sources for this claim, the selected claim text is sent to the configured provider:
+
+- **Wikipedia**: a query is sent to the selected language's Wikipedia search API. No API key is required.
+- **Brave Search API**: the selected query is sent to Brave using the user's own API key.
+
+The app does not send the full original document to either search provider. Search providers operate their own services and may process queries under their respective terms and privacy policies. Users should not submit confidential or sensitive text to online search unless they accept this disclosure.
+
+## API key storage
+
+The Brave API key is encrypted using AES-GCM with a key generated in Android Keystore. The encrypted value is stored in the app's private preferences. The plaintext key is not written to logs or source code. Android app backup is disabled so the encrypted preference is not copied through the app's normal backup mechanism.
+
+Removing the key from Settings deletes its stored encrypted value. Uninstalling the app removes its private app data; Android Keystore manages the corresponding app key lifecycle.
+
+## Reports and sharing
+
+Copying or sharing a report is initiated by the user. If online search results have been retrieved, the report can include their titles, domains, snippets, and URLs. The app does not silently upload or share reports.
+
+## Limits
+
+Search result ranking, snippets, and source availability are controlled by the external provider. A search result is not proof that a claim is true or false. Users should open the full source, inspect its author and date, and seek independent corroboration.

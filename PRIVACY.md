@@ -8,12 +8,12 @@ The local analyzer processes text on the Android device. The complete input is n
 
 ## Explicit online source search
 
-Online search is optional and is never started automatically. When a user taps Search sources for this claim, the selected claim text is sent to the configured provider:
+Online search is optional and is never started automatically. When a user taps Search sources for this claim, the selected claim or custom phrase is sent to the configured provider:
 
 - **Wikipedia**: a query is sent to the selected language's Wikipedia search API. No API key is required.
 - **Brave Search API**: the selected query is sent to Brave using the user's own API key.
 
-The app does not send the full original document to either search provider. Search providers operate their own services and may process queries under their respective terms and privacy policies. Users should not submit confidential or sensitive text to online search unless they accept this disclosure.
+The app does not send the full original document to either search provider. Only the exact query selected or typed for the search action is sent. Search providers operate their own services and may process queries under their respective terms and privacy policies. Users should not submit confidential or sensitive text to online search unless they accept this disclosure.
 
 ## API key storage
 

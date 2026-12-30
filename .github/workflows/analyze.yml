@@ -26,7 +26,7 @@ jobs:
           python -c 'import os; from pathlib import Path; Path("input.txt").write_text(os.environ["INPUT_TEXT"], encoding="utf-8")'
           python -m engine.analyzer --input input.txt --output report.json
       - name: Upload report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: st-hidden-truth-report
           path: report.json

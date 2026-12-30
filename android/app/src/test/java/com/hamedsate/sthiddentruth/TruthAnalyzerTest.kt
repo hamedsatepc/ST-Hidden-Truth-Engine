@@ -1,6 +1,7 @@
 package com.hamedsate.sthiddentruth
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,18 +30,45 @@ class TruthAnalyzerTest {
     }
 
     @Test
-    fun detectsPersianUncertaintyTerms() {
-        val report = TruthAnalyzer.analyze("شاید این ادعا درست باشد. The result is perhaps uncertain.")
-        assertTrue(report.uncertaintyMarkers.contains("شاید"))
-        assertTrue(report.uncertaintyMarkers.contains("perhaps"))
+    fun normalizesArabicYehAndPersianYeh() {
+        val report = TruthAnalyzer.analyze("علي علی")
+        assertEquals(2, report.wordCount)
+        assertEquals("علی" to 2, report.repeatedConcepts.first())
     }
 
     @Test
-    fun findsPersianLexicalContradictionCandidate() {
+    fun detectsPersianUncertaintyTermsIncludingZwnjPhrase() {
+        val report = TruthAnalyzer.analyze("شاید این ادعا درست باشد. گفته می‌شود نتیجه قطعی نیست.")
+        assertTrue(report.uncertaintyMarkers.contains("شاید"))
+        assertTrue(report.uncertaintyMarkers.contains("گفته می شود"))
+    }
+
+    @Test
+    fun detectsEnglishUncertaintyAsWholeWordOnly() {
+        val report = TruthAnalyzer.analyze("The almightiness of this system is notable.")
+        assertFalse(report.uncertaintyMarkers.contains("might"))
+    }
+
+    @Test
+    fun findsPersianLexicalContradictionCandidateWithSharedTerms() {
         val report = TruthAnalyzer.analyze("تهران پایتخت ایران است. تهران پایتخت ایران نیست.")
         assertEquals(2, report.potentialClaims.size)
         assertEquals(1, report.contradictionCandidates.size)
         assertTrue(report.contradictionCandidates.first().overlap >= 2)
+        assertTrue(report.contradictionCandidates.first().sharedTerms.contains("تهران"))
+    }
+
+    @Test
+    fun findsEnglishContractionNegationCandidate() {
+        val report = TruthAnalyzer.analyze("The engine is active today. The engine isn't active today.")
+        assertEquals(2, report.potentialClaims.size)
+        assertEquals(1, report.contradictionCandidates.size)
+    }
+
+    @Test
+    fun recognizesPersianZwnjVerbClaim() {
+        val report = TruthAnalyzer.analyze("این دستگاه به‌صورت خودکار فعال می‌شود.")
+        assertEquals(1, report.potentialClaims.size)
     }
 
     @Test

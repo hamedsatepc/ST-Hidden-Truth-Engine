@@ -10,6 +10,9 @@ All notable project changes are recorded here.
 - Added secure Brave API-key storage using AES-GCM backed by Android Keystore.
 - Added per-claim source-search actions, result snippets, source domains, available age metadata, and external source links.
 - Added retrieved source references to copied and shared reports.
+- Added manual per-source assessment labels: supporting, opposing, and contextual.
+- Included user-assigned assessment totals and labels in exported evidence reports.
+- Added source revision timestamps where returned by Wikipedia.
 - Clarified that search results are research leads and are not automatic truth verdicts.
 - Added explicit user-facing disclosure that only the selected claim is sent during online search.
 - Added HTTPS-only source handling and disabled automatic redirects for requests carrying the Brave API key.
@@ -19,7 +22,7 @@ All notable project changes are recorded here.
 ### Reliability and documentation
 - Optimized pairwise sentence analysis by caching token sets and polarity.
 - Added parser regression tests for Brave and Wikipedia responses.
-- Added report-export tests for retrieved source references.
+- Added report-export tests for retrieved source references and user-assigned assessments.
 - Added PRIVACY.md and ARCHITECTURE.md.
 - Updated the README with the hybrid research workflow and trust boundaries.
 

@@ -17,7 +17,7 @@ The app does not send the full original document to either search provider. Sear
 
 ## API key storage
 
-The Brave API key is encrypted using AES-GCM with a key generated in Android Keystore. The encrypted value is stored in the app's private preferences. The plaintext key is not written to logs or source code. Android app backup is disabled so the encrypted preference is not copied through the app's normal backup mechanism.
+The Brave API key is encrypted using AES-GCM with a key generated in Android Keystore. The encrypted value is stored in the app's private preferences. The plaintext key is not written to logs or source code. The key is necessarily decrypted in the app process when a request is made, so a rooted or otherwise compromised device can expose it through runtime inspection. Use only a personal, appropriately limited search key; never put a shared or privileged developer key in the APK. Android app backup is disabled so the encrypted preference is not copied through the app's normal backup mechanism.
 
 Removing the key from Settings deletes its stored encrypted value. Uninstalling the app removes its private app data; Android Keystore manages the corresponding app key lifecycle.
 

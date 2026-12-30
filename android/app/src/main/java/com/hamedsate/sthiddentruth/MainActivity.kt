@@ -514,7 +514,7 @@ private fun STTruthApp() {
                                 )
                             } else {
                                 result.contradictionCandidates.forEachIndexed { index, candidate ->
-                                    Divider(color = muted.copy(alpha = 0.2f))
+                                    HorizontalDivider(color = muted.copy(alpha = 0.2f))
                                     Text(
                                         label("نامزد " + (index + 1), "Candidate " + (index + 1)),
                                         color = accent,
@@ -557,8 +557,8 @@ private fun STTruthApp() {
                             )
                             Text(
                                 label(
-                                    "این ابزار صحت ادعاها را از منابع بیرونی بررسی نمی‌کند. جفت‌های پیشنهادی فقط بر اساس شباهت واژگانی و وجود نشانه نفی پیدا می‌شوند؛ ممکن است خطا داشته باشند و نیازمند بررسی انسانی هستند.",
-                                    "The engine does not verify claims against external sources. Candidate pairs are based on lexical overlap and negation cues; they can be wrong and require human review."
+                                    "این ابزار ادعاها را با منابع مستقل بررسی نمی‌کند. عبارت قطعی اثبات فریب نیست؛ عبارت علت‌ومعلولی رابطه علّی را ثابت نمی‌کند؛ اشاره به منبع اعتبار آن را تأیید نمی‌کند و اعداد نیز با داده بیرونی اعتبارسنجی نمی‌شوند. جفت‌های پیشنهادی و جمله‌های مشابه فقط بر اساس قواعد واژگانی استخراج می‌شوند و ممکن است خطا داشته باشند.",
+                                    "The engine does not verify claims against independent sources. Absolute wording does not prove deception; causal wording does not prove causation; source mentions do not establish source reliability; and extracted numbers are not validated. Candidate pairs and near-duplicates are rule-based lexical signals and can be wrong."
                                 ),
                                 color = muted,
                                 fontSize = 12.sp
@@ -653,7 +653,7 @@ private fun TextSignalCard(
             )
         } else {
             items.forEach { item ->
-                Divider(color = muted.copy(alpha = 0.18f))
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
                 Text(
                     if (isFa) "جمله ${item.sentenceIndex}" else "Sentence ${item.sentenceIndex}",
                     color = muted,
@@ -690,7 +690,7 @@ private fun NumericStatementCard(
             )
         } else {
             items.forEach { item ->
-                Divider(color = muted.copy(alpha = 0.18f))
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
                 Text(
                     if (isFa) "جمله ${item.sentenceIndex}" else "Sentence ${item.sentenceIndex}",
                     color = muted,
@@ -727,7 +727,7 @@ private fun SimilarSentencesCard(
             )
         } else {
             items.forEach { item ->
-                Divider(color = muted.copy(alpha = 0.18f))
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
                 Text(
                     if (isFa) "جمله‌های ${item.firstIndex} و ${item.secondIndex}" else "Sentences ${item.firstIndex} and ${item.secondIndex}",
                     color = muted,

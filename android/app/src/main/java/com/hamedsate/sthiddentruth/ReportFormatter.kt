@@ -9,7 +9,8 @@ object ReportFormatter {
         report: AnalysisReport,
         persian: Boolean = false,
         evidenceSources: List<EvidenceSource> = emptyList(),
-        evidenceAssessments: Map<String, String> = emptyMap()
+        evidenceAssessments: Map<String, String> = emptyMap(),
+        evidenceQuery: String = ""
     ): String {
         val out = StringBuilder()
         if (persian) {
@@ -105,6 +106,9 @@ object ReportFormatter {
             out.appendLine()
             out.appendLine()
             out.appendLine(if (persian) "منابع بررسی‌شده" else "Retrieved sources")
+            if (evidenceQuery.isNotBlank()) {
+                out.appendLine((if (persian) "ادعای مورد جست‌وجو: " else "Claim searched: ") + evidenceQuery)
+            }
             val supportingCount = evidenceAssessments.values.count { it == "supports" }
             val opposingCount = evidenceAssessments.values.count { it == "opposes" }
             val contextCount = evidenceAssessments.values.count { it == "context" }
@@ -115,7 +119,14 @@ object ReportFormatter {
             }
             evidenceSources.forEachIndexed { index, source ->
                 out.appendLine((index + 1).toString() + ". " + source.title)
-                out.appendLine("   " + source.domain)
+                out.appendLine(
+                    "   " + source.domain +
+                        if (source.publishedAt.isNotBlank()) {
+                            (if (persian) " • تاریخ صفحه: " else " • Page date: ") + source.publishedAt
+                        } else {
+                            ""
+                        }
+                )
                 if (source.snippet.isNotBlank()) {
                     out.appendLine("   " + source.snippet)
                 }

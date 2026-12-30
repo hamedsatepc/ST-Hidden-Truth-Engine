@@ -24,7 +24,7 @@ class AnalyzerTests(unittest.TestCase):
 
     def test_keeps_zwnj_compounds_as_single_words(self):
         result = analyze("می‌رود. این دستگاه فعال می‌شود.")
-        self.assertEqual(result["word_count"], 6)
+        self.assertEqual(result["word_count"], 5)
         self.assertEqual(result["sentence_count"], 2)
 
     def test_detects_persian_uncertainty_phrase(self):

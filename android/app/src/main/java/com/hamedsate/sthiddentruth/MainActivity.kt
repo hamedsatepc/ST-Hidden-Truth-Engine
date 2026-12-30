@@ -1174,8 +1174,14 @@ private fun SettingsDialog(
                 }
                 Text(
                     if (isFa) "کلید با Android Keystore رمزگذاری می‌شود. هنگام جست‌وجوی آنلاین، ادعای انتخاب‌شده و نه کل متن، برای سرویس انتخابی فرستاده می‌شود. هزینه و محدودیت سرویس تابع حساب ارائه‌دهنده است."
-                    else "The key is encrypted with Android Keystore. Online searches send the selected claim, not the entire document. Provider fees and quotas depend on your account.",
+                    else "The key is encrypted with Android Keystore at rest. Online searches send the selected claim, not the entire document. Provider fees and quotas depend on your account.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+                Text(
+                    if (isFa) "از کلید شخصی خودت استفاده کن؛ کلید سازمانی یا پرامتیاز را وارد نکن. روی دستگاه روت‌شده یا آلوده، هیچ برنامه موبایلی نمی‌تواند محرمانگی کلید را به‌طور کامل تضمین کند."
+                    else "Use your own personal key, not a shared or privileged organization key. On a rooted or compromised device, no mobile app can guarantee complete key secrecy.",
+                    color = MaterialTheme.colorScheme.error,
                     fontSize = 11.sp
                 )
             }

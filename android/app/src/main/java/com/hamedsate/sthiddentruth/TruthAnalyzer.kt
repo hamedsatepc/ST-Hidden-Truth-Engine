@@ -221,47 +221,84 @@ object TruthAnalyzer {
             if (values.isEmpty()) null else NumericStatement(index + 1, sentence, values)
         }.take(30)
 
-    private fun findContradictions(sentences: List<String>): List<ContradictionCandidate> {
-        val results = mutableListOf<ContradictionCandidate>()
-        for (i in sentences.indices) {
-            for (j in i + 1 until sentences.size) {
-                val first = sentences[i]
-                val second = sentences[j]
-                if (polarity(first) == polarity(second)) continue
-                val firstTokens = tokensForOverlap(first)
-                val secondTokens = tokensForOverlap(second)
-                if (firstTokens.isEmpty() || secondTokens.isEmpty()) continue
+    private data class PreparedSentence(
+        val index: Int,
+        val text: String,
+        val contentTerms: Set<String>,
+        val isNegated: Boolean
+    )
 
-                val shared = firstTokens.intersect(secondTokens).sorted()
-                val overlap = shared.size
-                val unionSize = firstTokens.union(secondTokens).size
-                val similarity = if (unionSize == 0) 0.0 else overlap.toDouble() / unionSize
-                if (overlap >= 2 && similarity >= 0.6) {
-                    results += ContradictionCandidate(first, second, overlap, shared, similarity)
+    /**
+     * Tokenization and polarity detection are performed once per sentence.
+     * Pair analysis then uses cached sets instead of repeatedly tokenizing
+     * the same sentences inside the O(n²) comparison loops.
+     */
+    private fun prepareSentences(sentences: List<String>): List<PreparedSentence> =
+        sentences.mapIndexedNotNull { index, sentence ->
+            val terms = tokensForOverlap(sentence)
+            if (terms.isEmpty()) {
+                null
+            } else {
+                PreparedSentence(
+                    index = index + 1,
+                    text = sentence,
+                    contentTerms = terms,
+                    isNegated = polarity(sentence)
+                )
+            }
+        }
+
+    private fun findContradictions(sentences: List<String>): List<ContradictionCandidate> {
+        val prepared = prepareSentences(sentences)
+        val results = mutableListOf<ContradictionCandidate>()
+        for (i in prepared.indices) {
+            val first = prepared[i]
+            for (j in i + 1 until prepared.size) {
+                val second = prepared[j]
+                if (first.isNegated == second.isNegated) continue
+
+                val shared = first.contentTerms.intersect(second.contentTerms).sorted()
+                if (shared.size < 2) continue
+                val unionSize = first.contentTerms.union(second.contentTerms).size
+                val similarity = shared.size.toDouble() / unionSize
+                if (similarity >= 0.6) {
+                    results += ContradictionCandidate(
+                        first.text, second.text, shared.size, shared, similarity
+                    )
+                    if (results.size >= 10) return results
                 }
             }
         }
-        return results.take(10)
+        return results
     }
 
     private fun findSimilarSentences(sentences: List<String>): List<SentenceSimilarityCandidate> {
+        val prepared = prepareSentences(sentences)
         val results = mutableListOf<SentenceSimilarityCandidate>()
-        for (i in sentences.indices) {
-            for (j in i + 1 until sentences.size) {
-                val first = sentences[i]
-                val second = sentences[j]
-                if (polarity(first) != polarity(second)) continue
-                val firstTokens = tokensForOverlap(first)
-                val secondTokens = tokensForOverlap(second)
-                val shared = firstTokens.intersect(secondTokens).sorted()
-                val union = firstTokens.union(secondTokens).size
-                val similarity = if (union == 0) 0.0 else shared.size.toDouble() / union
-                if (shared.size >= 3 && similarity >= 0.8) {
-                    results += SentenceSimilarityCandidate(i + 1, j + 1, first, second, shared, similarity)
+        for (i in prepared.indices) {
+            val first = prepared[i]
+            for (j in i + 1 until prepared.size) {
+                val second = prepared[j]
+                if (first.isNegated != second.isNegated) continue
+
+                val shared = first.contentTerms.intersect(second.contentTerms).sorted()
+                if (shared.size < 3) continue
+                val unionSize = first.contentTerms.union(second.contentTerms).size
+                val similarity = shared.size.toDouble() / unionSize
+                if (similarity >= 0.8) {
+                    results += SentenceSimilarityCandidate(
+                        first.index,
+                        second.index,
+                        first.text,
+                        second.text,
+                        shared,
+                        similarity
+                    )
+                    if (results.size >= 10) return results
                 }
             }
         }
-        return results.take(10)
+        return results
     }
 
     private fun polarity(sentence: String): Boolean {

@@ -65,7 +65,7 @@ object BraveSearchClient {
     internal fun parseResponse(json: String): List<EvidenceSource> {
         val web = JSONObject(json).optJSONObject("web") ?: return emptyList()
         val results = web.optJSONArray("results") ?: return emptyList()
-        buildList {
+        return buildList {
             for (index in 0 until minOf(results.length(), MAX_RESULTS)) {
                 val item = results.optJSONObject(index) ?: continue
                 val link = item.optString("url").trim()

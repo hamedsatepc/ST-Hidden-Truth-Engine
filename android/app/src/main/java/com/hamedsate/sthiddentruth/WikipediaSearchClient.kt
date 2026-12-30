@@ -70,7 +70,7 @@ object WikipediaSearchClient {
                         url = "https://" + wikiLanguage + ".wikipedia.org/?curid=$pageId",
                         snippet = snippet,
                         domain = wikiLanguage + ".wikipedia.org",
-                        publishedAt = "",
+                        publishedAt = item.optString("timestamp"),
                         provider = if (wikiLanguage == "fa") "ویکی‌پدیای فارسی" else "Wikipedia"
                     )
                 )

@@ -33,7 +33,7 @@ private fun STTruthApp() {
     val bg = if (dark) Color(0xFF0A1020) else Color(0xFFF2F6FC)
     val fg = if (dark) Color(0xFFEAF1FF) else Color(0xFF17233A)
     val muted = if (dark) Color(0xFF9BAAC5) else Color(0xFF64748B)
-    val glass = if (dark) Color(0xFF17243ACC) else Color(0xFFFFFFFFCC)
+    val glass = if (dark) Color(0xCC17243A) else Color(0xCCFFFFFF)
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
         Box(

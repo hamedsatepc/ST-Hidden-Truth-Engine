@@ -44,7 +44,7 @@ object TruthAnalyzer {
     private val claimCueTokens = setOf(
         "is", "are", "was", "were", "will", "can", "must", "has", "have", "not",
         "never", "proves", "shows", "causes", "always", "all", "none", "است", "هست", "نیست", "نیستند", "بود", "بودند", "شد",
-        "می‌شود", "خواهد", "باید", "هرگز", "همیشه", "دارند", "دارد", "داشت"
+        "می‌شود", "شود", "خواهد", "باید", "هرگز", "همیشه", "دارند", "دارد", "داشت"
     )
 
     private val stopWords = setOf(

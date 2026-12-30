@@ -1,0 +1,44 @@
+# Architecture — ST Hidden Truth Engine 1.0.0
+
+## Android application
+
+The Android app is a native Kotlin / Jetpack Compose application.
+
+### Local analysis path
+
+1. User enters or pastes up to 30,000 characters.
+2. TruthAnalyzer normalizes Unicode and Persian/Arabic variants.
+3. The text is split into sentences and tokens.
+4. Deterministic detectors extract claims, uncertainty language, absolute language, causal phrasing, source-attribution wording, numeric statements, repeated concepts, near-duplicate sentences, and low-confidence contradiction candidates.
+5. The result is rendered with sentence context and can be copied or shared.
+
+This path is local and does not invoke network services.
+
+### Evidence discovery path
+
+Evidence search is a separate user action attached to each extracted claim.
+
+- WikipediaSearchClient provides a no-key search path.
+- BraveSearchClient provides broader web search when the user configures their own Brave API key.
+- EncryptedSecretStore uses AES-GCM backed by Android Keystore for local API-key storage.
+- EvidenceSource standardizes titles, links, snippets, domains, provider names, and available publication metadata.
+- ReportFormatter can append retrieved references to a user-requested export.
+
+The app displays discovery results and does not infer a truth verdict from search ranking or snippets.
+
+## Python engine
+
+The Python package in engine/ mirrors the deterministic signal extraction for CLI and JSON report workflows. It is not currently used as a remote service by the Android app.
+
+## Frontend
+
+The static frontend is an independent preliminary browser-side analysis demo. It is not the Android online evidence-search interface.
+
+## Security and operations
+
+- Android network access is used only for the explicit external search path.
+- All network endpoints use HTTPS.
+- The full source document is not sent to search providers; only the selected search query is.
+- Search API keys are user-owned, locally encrypted, and excluded from Git.
+- No ST backend, user account, or telemetry service is required.
+- Debug APKs are for testing. Production updates should always be signed with the same privately controlled release keystore.

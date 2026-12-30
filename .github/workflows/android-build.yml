@@ -60,7 +60,11 @@ jobs:
             echo "Release APK: unsigned. Add the four Android signing secrets to produce an installable signed release." >> "${GITHUB_STEP_SUMMARY}"
           fi
           echo "Debug APK: available for immediate device testing." >> "${GITHUB_STEP_SUMMARY}"
-          echo "Version: 0.3.0 (versionCode 3)" >> "${GITHUB_STEP_SUMMARY}"
+          VERSION_NAME="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts | head -n1)"
+          VERSION_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' android/app/build.gradle.kts | head -n1)"
+          test -n "${VERSION_NAME}"
+          test -n "${VERSION_CODE}"
+          echo "Version: ${VERSION_NAME} (versionCode ${VERSION_CODE})" >> "${GITHUB_STEP_SUMMARY}"
       - uses: actions/upload-artifact@v4
         with:
           name: st-hidden-truth-engine-debug-apk

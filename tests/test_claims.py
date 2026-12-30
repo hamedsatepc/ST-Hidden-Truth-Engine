@@ -36,6 +36,13 @@ class ContradictionCandidateTests(unittest.TestCase):
         self.assertEqual(result[0]["status"], "candidate_only")
         self.assertIn("تهران", result[0]["shared_terms"])
 
+    def test_rejects_pairs_below_jaccard_threshold(self):
+        result = find_contradiction_candidates([
+            "The engine is active today.",
+            "The engine is not active today under all operating conditions.",
+        ])
+        self.assertEqual(result, [])
+
     def test_detects_english_contraction_negation(self):
         result = find_contradiction_candidates([
             "The engine is active today.",

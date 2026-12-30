@@ -2,6 +2,33 @@
 
 All notable project changes are recorded here.
 
+## 1.0.0 — 2026-12-30
+
+### Android application
+- Added hybrid offline analysis and user-triggered online evidence discovery.
+- Added a no-key Wikipedia source search mode and optional Brave Search API integration.
+- Added secure Brave API-key storage using AES-GCM backed by Android Keystore.
+- Added per-claim source-search actions, result snippets, source domains, available age metadata, and external source links.
+- Added retrieved source references to copied and shared reports.
+- Clarified that search results are research leads and are not automatic truth verdicts.
+- Added explicit user-facing disclosure that only the selected claim is sent during online search.
+- Added HTTPS-only source handling and disabled automatic redirects for requests carrying the Brave API key.
+- Added removal of the local Keystore key when the saved API key is cleared.
+- Bumped the Android app to version 1.0.0 (versionCode 6).
+
+### Reliability and documentation
+- Optimized pairwise sentence analysis by caching token sets and polarity.
+- Added parser regression tests for Brave and Wikipedia responses.
+- Added report-export tests for retrieved source references.
+- Added PRIVACY.md and ARCHITECTURE.md.
+- Updated the README with the hybrid research workflow and trust boundaries.
+
+### Important limitations
+- Local linguistic signals remain deterministic heuristics, not semantic proof.
+- Wikipedia and Brave results are discovery references; the app does not automatically classify a claim as true or false.
+- Brave Search requires the user's own API key and a provider account/plan.
+- The release APK is unsigned unless the repository's private signing secrets are configured.
+
 ## 0.4.0 — 2026-12-30
 
 ### Analysis engine

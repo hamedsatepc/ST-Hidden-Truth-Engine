@@ -2,6 +2,7 @@ package com.hamedsate.sthiddentruth
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -58,6 +62,92 @@ private fun STTruthApp() {
     var persianUi by remember { mutableStateOf(preferences.getBoolean("persian_ui", true)) }
     var report by remember { mutableStateOf<AnalysisReport?>(null) }
     var isAnalyzing by remember { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var useBrave by remember { mutableStateOf(preferences.getBoolean("use_brave_search", false)) }
+    var hasBraveKey by remember { mutableStateOf(runCatching { EncryptedSecretStore.hasSecret(context) }.getOrDefault(false)) }
+    var braveKeyDraft by rememberSaveable { mutableStateOf("") }
+    var evidenceQuery by rememberSaveable { mutableStateOf("") }
+    var evidenceSources by remember { mutableStateOf<List<EvidenceSource>>(emptyList()) }
+    var evidenceError by remember { mutableStateOf<String?>(null) }
+    var isSearchingEvidence by remember { mutableStateOf(false) }
+
+    fun searchForClaim(claim: String) {
+        val query = claim.trim().take(600)
+        if (query.isBlank() || isSearchingEvidence) return
+        evidenceQuery = query
+        evidenceSources = emptyList()
+        evidenceError = null
+        val useBraveSnapshot = useBrave
+        val queryLanguage = if (query.any { it in '\u0600'..'\u06FF' }) "fa" else "en"
+        scope.launch {
+            isSearchingEvidence = true
+            try {
+                evidenceSources = withContext(Dispatchers.IO) {
+                    if (useBraveSnapshot) {
+                        val secret = EncryptedSecretStore.read(context).orEmpty()
+                        BraveSearchClient.search(query, secret, queryLanguage)
+                    } else {
+                        WikipediaSearchClient.search(query, queryLanguage)
+                    }
+                }
+                if (evidenceSources.isEmpty()) {
+                    evidenceError = label(
+                        "منبعی پیدا نشد. عبارت جست‌وجو را کوتاه‌تر یا دقیق‌تر کن.",
+                        "No sources found. Try a shorter or more specific query."
+                    )
+                }
+            } catch (error: Exception) {
+                evidenceError = when {
+                    error.message?.contains("API key", true) == true ->
+                        label("کلید API معتبر نیست یا در تنظیمات ثبت نشده است.", "The API key is missing or invalid.")
+                    error.message?.contains("quota", true) == true ||
+                        error.message?.contains("rate limit", true) == true ->
+                        label("سهمیه جست‌وجو تمام شده یا محدودیت درخواست فعال است.", "Search quota or rate limit was reached.")
+                    else -> label("جست‌وجو ناموفق بود. اتصال اینترنت و تنظیمات سرویس را بررسی کن.", "Search failed. Check your internet connection and provider settings.")
+                }
+            } finally {
+                isSearchingEvidence = false
+            }
+        }
+    }
+
+    fun openEvidence(url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                label("مرورگری برای باز کردن پیوند پیدا نشد.", "No browser is available to open this link."),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    fun saveSettings() {
+        try {
+            if (braveKeyDraft.isNotBlank()) {
+                EncryptedSecretStore.save(context, braveKeyDraft)
+                hasBraveKey = true
+                braveKeyDraft = ""
+            }
+            if (useBrave && !hasBraveKey) {
+                Toast.makeText(
+                    context,
+                    label("برای Brave ابتدا کلید API را وارد کن.", "Enter a Brave API key first."),
+                    Toast.LENGTH_LONG
+                ).show()
+                return
+            }
+            preferences.edit().putBoolean("use_brave_search", useBrave).apply()
+            showSettings = false
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                label("ذخیره تنظیمات امن انجام نشد.", "Secure settings could not be saved."),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     val background = if (dark) Color(0xFF08111F) else Color(0xFFF2F6FC)
     val foreground = if (dark) Color(0xFFEAF1FF) else Color(0xFF17233A)
@@ -134,12 +224,17 @@ private fun STTruthApp() {
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            TextButton(
-                                onClick = {
-                                    persianUi = !persianUi
-                                    preferences.edit().putBoolean("persian_ui", persianUi).apply()
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(
+                                    onClick = {
+                                        persianUi = !persianUi
+                                        preferences.edit().putBoolean("persian_ui", persianUi).apply()
+                                    }
+                                ) { Text(if (persianUi) "EN" else "FA", color = foreground) }
+                                TextButton(onClick = { showSettings = true }) {
+                                    Text(label("تنظیمات", "SETTINGS"), color = foreground, fontSize = 11.sp)
                                 }
-                            ) { Text(if (persianUi) "EN" else "FA", color = foreground) }
+                            }
                             TextButton(
                                 onClick = {
                                     dark = !dark
@@ -153,14 +248,14 @@ private fun STTruthApp() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    label("موتور تحلیل آفلاین", "ON-DEVICE ANALYSIS"),
+                                    label("موتور تحلیل ترکیبی", "HYBRID ANALYSIS ENGINE"),
                                     color = accent,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 1.1.sp
                                 )
                                 Text(
-                                    label("خصوصی، محلی و بدون نیاز به حساب", "Private, local and account-free"),
+                                    label("تحلیل محلی؛ جست‌وجوی منابع با انتخاب خودت", "Local analysis; source search only when requested"),
                                     color = foreground,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
@@ -171,7 +266,7 @@ private fun STTruthApp() {
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    "OFFLINE",
+                                    "HYBRID",
                                     color = accent,
                                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                                     fontSize = 10.sp,
@@ -296,8 +391,8 @@ private fun STTruthApp() {
                         }
                         Text(
                             label(
-                                "متن واردشده فقط روی همین دستگاه پردازش می‌شود و به سرور ارسال نمی‌شود.",
-                                "Input is processed on this device and is not sent to a server."
+                                "تحلیل اولیه روی دستگاه انجام می‌شود. فقط وقتی دکمه جست‌وجوی منبع را بزنی، همان ادعای انتخاب‌شده برای سرویس جست‌وجو ارسال می‌شود.",
+                                "Initial analysis stays on this device. Only the selected claim is sent to the search provider when you explicitly request source search."
                             ),
                             color = muted,
                             fontSize = 11.sp
@@ -323,7 +418,7 @@ private fun STTruthApp() {
                             }
                             TextButton(
                                 onClick = {
-                                    val formatted = ReportFormatter.toPlainText(result, persianUi)
+                                    val formatted = ReportFormatter.toPlainText(result, persianUi, evidenceSources)
                                     clipboard.setText(AnnotatedString(formatted))
                                     Toast.makeText(
                                         context,
@@ -404,16 +499,36 @@ private fun STTruthApp() {
                             )
                         }
 
-                        ResultListCard(
-                            label("ادعاهای احتمالی", "Potential claims"),
-                            result.potentialClaims,
-                            glass,
-                            foreground,
-                            muted,
-                            emptyFa = "ادعای مشخصی با قواعد فعلی پیدا نشد.",
-                            emptyEn = "No claims matched the current heuristics.",
-                            isFa = persianUi
+                        ClaimListCard(
+                            title = label("ادعاهای احتمالی؛ برای هرکدام منبع پیدا کن", "Potential claims — search each one"),
+                            items = result.potentialClaims,
+                            background = glass,
+                            foreground = foreground,
+                            muted = muted,
+                            isFa = persianUi,
+                            isSearching = isSearchingEvidence,
+                            fallbackQuery = text,
+                            onSearch = ::searchForClaim
                         )
+
+                        if (evidenceQuery.isNotBlank()) {
+                            EvidenceSearchCard(
+                                query = evidenceQuery,
+                                sources = evidenceSources,
+                                error = evidenceError,
+                                isLoading = isSearchingEvidence,
+                                background = glass,
+                                foreground = foreground,
+                                muted = muted,
+                                isFa = persianUi,
+                                onOpen = ::openEvidence,
+                                onClear = {
+                                    evidenceQuery = ""
+                                    evidenceSources = emptyList()
+                                    evidenceError = null
+                                }
+                            )
+                        }
 
                         ResultListCard(
                             label("نشانه‌های عدم‌قطعیت", "Uncertainty signals"),
@@ -583,12 +698,35 @@ private fun STTruthApp() {
                     }
 
                     Text(
-                        "ST HIDDEN TRUTH ENGINE • 0.4.0 • OFFLINE",
+                        "ST HIDDEN TRUTH ENGINE • 1.0.0 • HYBRID",
                         color = muted,
                         fontSize = 10.sp,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+
+            if (showSettings) {
+                SettingsDialog(
+                    isFa = persianUi,
+                    useBrave = useBrave,
+                    onUseBraveChange = { useBrave = it },
+                    apiKeyDraft = braveKeyDraft,
+                    onApiKeyDraftChange = { braveKeyDraft = it },
+                    hasSavedKey = hasBraveKey,
+                    onSave = ::saveSettings,
+                    onClearKey = {
+                        EncryptedSecretStore.clear(context)
+                        hasBraveKey = false
+                        braveKeyDraft = ""
+                        useBrave = false
+                        preferences.edit().putBoolean("use_brave_search", false).apply()
+                    },
+                    onOpenDocs = {
+                        openEvidence("https://api-dashboard.search.brave.com/documentation/quickstart")
+                    },
+                    onDismiss = { showSettings = false }
+                )
             }
         }
     }
@@ -751,6 +889,246 @@ private fun SimilarSentencesCard(
             }
         }
     }
+}
+
+
+@Composable
+private fun ClaimListCard(
+    title: String,
+    items: List<String>,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean,
+    isSearching: Boolean,
+    fallbackQuery: String,
+    onSearch: (String) -> Unit
+) {
+    GlassCard(background) {
+        Text(title, color = foreground, fontWeight = FontWeight.SemiBold)
+        if (items.isEmpty()) {
+            Text(
+                if (isFa) "ادعای مشخصی با قواعد فعلی استخراج نشد. می‌توانی کل متن را جست‌وجو کنی."
+                else "No claims matched the current rules. You can search the full text.",
+                color = muted,
+                fontSize = 13.sp
+            )
+            TextButton(
+                onClick = { onSearch(fallbackQuery) },
+                enabled = !isSearching && fallbackQuery.isNotBlank()
+            ) {
+                Text(if (isFa) "جست‌وجوی کل متن" else "Search full text")
+            }
+        } else {
+            items.forEachIndexed { index, claim ->
+                HorizontalDivider(color = muted.copy(alpha = 0.16f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text((index + 1).toString() + ".", color = muted, fontSize = 12.sp)
+                    Spacer(Modifier.width(7.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(claim, color = foreground, fontSize = 13.sp)
+                        TextButton(
+                            onClick = { onSearch(claim) },
+                            enabled = !isSearching,
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                if (isFa) "جست‌وجوی منابع برای این ادعا"
+                                else "Search sources for this claim",
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EvidenceSearchCard(
+    query: String,
+    sources: List<EvidenceSource>,
+    error: String?,
+    isLoading: Boolean,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean,
+    onOpen: (String) -> Unit,
+    onClear: () -> Unit
+) {
+    GlassCard(background) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (isFa) "منابع پیدا‌شده" else "RETRIEVED SOURCES",
+                color = foreground,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onClear) {
+                Text(if (isFa) "پاک‌کردن" else "Clear", color = muted, fontSize = 11.sp)
+            }
+        }
+        Text(
+            (if (isFa) "عبارت جست‌وجو: " else "Search query: ") + query,
+            color = muted,
+            fontSize = 11.sp
+        )
+        Text(
+            if (isFa) "نتایج زیر سرنخ و منبع برای مطالعه‌اند؛ وجود نتیجه یا رتبه آن، صحت ادعا را ثابت نمی‌کند."
+            else "Results are leads and references for review; their presence or ranking does not prove a claim.",
+            color = muted,
+            fontSize = 11.sp
+        )
+        if (isLoading) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(if (isFa) "در حال جست‌وجوی منابع…" else "Searching sources…", color = muted, fontSize = 12.sp)
+            }
+        }
+        if (error != null) {
+            Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        }
+        sources.forEachIndexed { index, source ->
+            HorizontalDivider(color = muted.copy(alpha = 0.18f))
+            Text(
+                (index + 1).toString() + ". " + source.title,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp
+            )
+            Text(
+                source.domain + if (source.publishedAt.isNotBlank()) " • " + source.publishedAt else "",
+                color = muted,
+                fontSize = 10.sp
+            )
+            if (source.snippet.isNotBlank()) {
+                Text(source.snippet, color = foreground, fontSize = 12.sp)
+            }
+            TextButton(
+                onClick = { onOpen(source.url) },
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+            ) {
+                Text(if (isFa) "بازکردن منبع ↗" else "Open source ↗", fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDialog(
+    isFa: Boolean,
+    useBrave: Boolean,
+    onUseBraveChange: (Boolean) -> Unit,
+    apiKeyDraft: String,
+    onApiKeyDraftChange: (String) -> Unit,
+    hasSavedKey: Boolean,
+    onSave: () -> Unit,
+    onClearKey: () -> Unit,
+    onOpenDocs: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(if (isFa) "تنظیمات موتور جست‌وجو" else "Search engine settings")
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 440.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    if (isFa) "روش پیدا کردن شواهد بیرونی" else "External evidence provider",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = !useBrave, onClick = { onUseBraveChange(false) })
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(if (isFa) "ویکی‌پدیا" else "Wikipedia", fontWeight = FontWeight.Medium)
+                        Text(
+                            if (isFa) "رایگان و بدون کلید؛ پوشش محدودتر"
+                            else "Free and keyless; narrower coverage",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = useBrave, onClick = { onUseBraveChange(true) })
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Brave Search API", fontWeight = FontWeight.Medium)
+                        Text(
+                            if (isFa) "جست‌وجوی وب گسترده‌تر؛ نیازمند کلید API"
+                            else "Broader web search; requires an API key",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+                if (useBrave) {
+                    OutlinedTextField(
+                        value = apiKeyDraft,
+                        onValueChange = onApiKeyDraftChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(if (isFa) "کلید API جدید" else "New API key") },
+                        placeholder = {
+                            Text(if (isFa) "کلید را اینجا جای‌گذاری کن" else "Paste your key here")
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                    Text(
+                        if (hasSavedKey) {
+                            if (isFa) "یک کلید رمزگذاری‌شده روی این دستگاه ذخیره شده است."
+                            else "An encrypted key is already stored on this device."
+                        } else {
+                            if (isFa) "هنوز کلیدی ذخیره نشده است."
+                            else "No API key is stored yet."
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp
+                    )
+                    TextButton(onClick = onOpenDocs) {
+                        Text(if (isFa) "راهنمای دریافت کلید Brave" else "Brave API key guide")
+                    }
+                }
+                Text(
+                    if (isFa) "کلید با Android Keystore رمزگذاری می‌شود. هنگام جست‌وجوی آنلاین، ادعای انتخاب‌شده و نه کل متن، برای سرویس انتخابی فرستاده می‌شود. هزینه و محدودیت سرویس تابع حساب ارائه‌دهنده است."
+                    else "The key is encrypted with Android Keystore. Online searches send the selected claim, not the entire document. Provider fees and quotas depend on your account.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSave) {
+                Text(if (isFa) "ذخیره" else "Save")
+            }
+        },
+        dismissButton = {
+            Row {
+                if (hasSavedKey) {
+                    TextButton(onClick = onClearKey) {
+                        Text(if (isFa) "حذف کلید" else "Remove key")
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(if (isFa) "بستن" else "Close")
+                }
+            }
+        }
+    )
 }
 
 @Composable

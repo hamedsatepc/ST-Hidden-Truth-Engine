@@ -30,6 +30,27 @@ class ReportFormatterTest {
     }
 
     @Test
+    fun includesRetrievedEvidenceLinksInExportedReport() {
+        val report = TruthAnalyzer.analyze("The engine is active today.")
+        val sources = listOf(
+            EvidenceSource(
+                title = "Independent research",
+                url = "https://example.org/research",
+                snippet = "A supporting excerpt.",
+                domain = "example.org",
+                publishedAt = "2026-12-20",
+                provider = "Brave Search"
+            )
+        )
+        val formatted = ReportFormatter.toPlainText(report, persian = false, evidenceSources = sources)
+
+        assertTrue(formatted.contains("Retrieved sources"))
+        assertTrue(formatted.contains("Independent research"))
+        assertTrue(formatted.contains("https://example.org/research"))
+        assertTrue(formatted.contains("not proof"))
+    }
+
+    @Test
     fun createsPersianReport() {
         val report = TruthAnalyzer.analyze("تهران پایتخت ایران است. تهران پایتخت ایران نیست.")
         val formatted = ReportFormatter.toPlainText(report, persian = true)

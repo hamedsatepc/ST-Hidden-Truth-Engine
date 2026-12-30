@@ -16,7 +16,7 @@ UNCERTAINTY_TERMS = (
 )
 CLAIM_MARKERS = re.compile(
     r"\b(is|are|was|were|will|proves|shows|causes|always|never|all|none|has|have)\b"
-    r"|است|هست|نیست|نیستند|بود|شد|می‌شود|خواهد|باید|همیشه|هرگز|دارند|دارد",
+    r"|است|هست|نیست|نیستند|بود|شد|می‌شود|می\s+شود|خواهد|باید|همیشه|هرگز|دارند|دارد",
     re.IGNORECASE,
 )
 STOP = set("""

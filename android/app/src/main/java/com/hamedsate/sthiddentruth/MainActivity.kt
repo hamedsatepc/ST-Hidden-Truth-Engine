@@ -1000,6 +1000,19 @@ private fun EvidenceSearchCard(
             color = muted,
             fontSize = 11.sp
         )
+        val supportingCount = assessments.values.count { it == "supports" }
+        val opposingCount = assessments.values.count { it == "opposes" }
+        val contextCount = assessments.values.count { it == "context" }
+        Text(
+            if (isFa) {
+                "ارزیابی دستی شما: $supportingCount مؤید • $opposingCount مخالف • $contextCount زمینه‌ای"
+            } else {
+                "Your manual review: $supportingCount supporting • $opposingCount opposing • $contextCount context"
+            },
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
         if (isLoading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)

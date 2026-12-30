@@ -27,6 +27,10 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(result["word_count"], 5)
         self.assertEqual(result["sentence_count"], 2)
 
+    def test_recognizes_spaced_persian_compound_verb(self):
+        result = analyze("این دستگاه به صورت خودکار فعال می شود.")
+        self.assertEqual(len(result["potential_claims"]), 1)
+
     def test_detects_persian_uncertainty_phrase(self):
         result = analyze("گفته می‌شود این نتیجه شاید درست باشد.")
         self.assertIn("گفته می شود", result["uncertainty_markers"])

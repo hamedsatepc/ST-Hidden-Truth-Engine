@@ -59,7 +59,7 @@ class EvidenceSearchClientTest {
                   {
                     "title": "تهران",
                     "pageid": 123,
-                    "snippet": "<span class=\\"searchmatch\\">تهران</span> پایتخت ایران است."
+                    "snippet": "<span class=\"searchmatch\">تهران</span> پایتخت ایران است."
                   }
                 ]
               }

@@ -25,7 +25,8 @@ class ReportFormatterTest {
         assertTrue(formatted.contains("Causal-language signals"))
         assertTrue(formatted.contains("Source-attribution signals"))
         assertTrue(formatted.contains("Statements containing numbers"))
-        assertTrue(formatted.contains("Sentence 1"))
+        assertTrue(formatted.contains("[1]"))
+        assertTrue(formatted.contains("Sentence 3"))
     }
 
     @Test

@@ -62,7 +62,7 @@ object WikipediaSearchClient {
                     .replace("&#39;", "'")
                     .replace("&lt;", "<")
                     .replace("&gt;", ">")
-                    .replace(Regex("\\\\s+"), " ")
+                    .replace(Regex("\\s+"), " ")
                     .trim()
                 add(
                     EvidenceSource(

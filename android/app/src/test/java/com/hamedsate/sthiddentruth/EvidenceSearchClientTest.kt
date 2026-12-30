@@ -17,6 +17,15 @@ class EvidenceSearchClientTest {
     }
 
     @Test
+    fun doesNotCutOffTheLastWordWhenApplyingCharacterLimit() {
+        val oversizedWord = "x".repeat(900)
+        val normalized = BraveSearchClient.normalizeQuery(oversizedWord)
+
+        assertEquals(600, normalized.length)
+        assertTrue(normalized.all { it == 'x' })
+    }
+
+    @Test
     fun trimsWhitespaceFromShortBraveQueries() {
         assertEquals(
             "the engine is active",

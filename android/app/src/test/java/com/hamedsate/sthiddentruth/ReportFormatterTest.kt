@@ -68,6 +68,7 @@ class ReportFormatterTest {
             evidenceAssessments = mapOf(source.url to "supports")
         )
 
+        assertTrue(formatted.contains("User-assigned review: 1 supporting, 0 opposing, 0 context"))
         assertTrue(formatted.contains("User assessment: Supports the claim"))
         assertTrue(formatted.contains("search result is not proof"))
         assertTrue(formatted.contains("Independent research"))

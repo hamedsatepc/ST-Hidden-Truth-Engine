@@ -4,17 +4,21 @@ ST Hidden Truth Engine is a text-investigation toolkit. It extracts review cues 
 
 ## Android app
 
-The native Android app is built with Kotlin and Jetpack Compose. Its current feature set (0.3.1):
+The native Android app is built with Kotlin and Jetpack Compose. Its current feature set (0.4.0):
 
 - Persian and English interface, with the selected language and light/dark theme remembered locally.
 - Text-only input with a 30,000-character limit, paste, sample text, and clear actions.
 - On-device analysis on a background dispatcher; no account, server, or network permission is required for analysis.
-- Word and sentence counts, heuristic potential-claim extraction, uncertainty-marker detection, and repeated-concept counts.
-- Conservative contradiction candidates with shared terms and a lexical-overlap indicator.
+- Word, sentence, paragraph, and average sentence-length statistics.
+- Heuristic claim extraction and sentence-indexed uncertainty markers.
+- Sentence-indexed absolute-language, causal-language, and source-attribution signals with the exact matched terms.
+- Numeric-statement extraction, including normalized Persian/Arabic digits.
+- Conservative contradiction candidates plus near-duplicate sentence detection, both with shared-term evidence.
+- Expanded copy/share reports that preserve sentence context without appending the original full input.
 - Copy and share report actions. The exported summary includes extracted signals, not the full original input.
 - Adaptive launcher icon and right-to-left layout support.
 
-The Android analysis engine is deterministic and rule-based. It supports common Persian/Arabic character normalization, including Arabic Yeh/Kaf variants and ZWNJ-aware tokenization. Linguistic rules remain heuristic and do not provide full semantic understanding.
+The Android analysis engine is deterministic, rule-based, and fully on-device. It supports common Persian/Arabic character normalization, Arabic Yeh/Kaf variants, Persian/Arabic digit normalization, and ZWNJ-aware tokenization. Each new signal links back to a sentence and matched phrase. Similarity and language markers are review cues only; they do not provide full semantic understanding.
 
 ## Build and test Android
 
@@ -84,10 +88,11 @@ The frontend is in the frontend directory. It currently provides a browser-side 
 ## Scope, privacy, and limitations
 
 - The Android analyzer processes text locally. It does not transmit the input to a backend.
-- The current app does not search the web, retrieve external evidence, identify authors, or independently verify factual claims.
-- Claim extraction relies on linguistic cues and can miss claims or include non-claims.
-- Contradiction candidates are based on lexical overlap plus opposite negation cues. They can be false positives or miss genuine contradictions.
-- Repeated concepts are word-frequency signals, not proof of relationships or hidden coordination.
+- The current Android app does not search the web, retrieve external evidence, identify authors, or independently verify factual claims.
+- Absolute-language markers do not prove deception; causal phrases do not prove causation; source-attribution phrases do not prove a cited source is real or reliable.
+- Numeric extraction identifies values but does not check arithmetic, units, dates, or whether the values are accurate.
+- Contradiction candidates use lexical overlap and opposite negation cues. Near-duplicate detection uses token-set similarity. Both can produce false positives and miss relevant relationships.
+- Claim extraction and repeated concepts remain heuristic text signals, not semantic understanding.
 - Treat every output as a lead for human review, never as proof.
 
 ## Project structure

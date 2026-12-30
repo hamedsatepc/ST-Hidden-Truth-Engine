@@ -10,7 +10,7 @@ The native Android app is built with Kotlin and Jetpack Compose. Its current fea
 - Text-only input with a 30,000-character limit, paste, sample text, and clear actions.
 - On-device analysis on a background dispatcher. No account or network connection is required for the local analysis stage.
 - Optional online source discovery from extracted claims: Wikipedia search without an API key, or Brave Search API with a user-supplied key.
-- Online search is explicitly user-triggered from an individual claim. Only the selected claim text is sent to the configured provider, not the entire document.
+- Online search is explicitly user-triggered from an individual claim. Only the selected claim or custom phrase is sent to the configured provider, not the entire document.
 - Search result cards show source title, domain, snippet, available update/publication date and link. Results can be opened in a browser and included in copied/shared reports.
 - Users can manually annotate each opened source as supporting, opposing, or contextual, and include those user-assigned assessments and totals in their report.
 - Brave API credentials are encrypted locally with an AES-GCM key held by Android Keystore; the plaintext key is not stored in repository files or preferences.
@@ -95,7 +95,7 @@ The frontend is in the frontend directory. It currently provides a browser-side 
 - Offline analysis processes the complete input locally and does not transmit it to an ST backend. A separate online search sends only the selected query to Wikipedia or Brave when the user explicitly taps a source-search action.
 - Search providers return discovery results and snippets, not proof. The app does not automatically evaluate whether a source supports or refutes a claim.
 - Wikipedia coverage can be incomplete. Brave Search requires an API key and a provider account/plan; availability and quotas are controlled by Brave.
-- When online search is used, the selected claim is disclosed to the configured third-party provider. Do not search confidential text unless you accept that disclosure.
+- When online search is used, the selected claim or custom phrase is disclosed to the configured third-party provider. Do not search confidential text unless you accept that disclosure.
 - The app does not identify authors, authenticate sources, or independently verify factual claims.
 - Absolute-language markers do not prove deception; causal phrases do not prove causation; source-attribution phrases do not prove a cited source is real or reliable.
 - Numeric extraction identifies values but does not check arithmetic, units, dates, or whether the values are accurate.

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eef2f8"><title>ST Hidden Truth Engine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header><a class="brand" href="./"><span class="mark">ST</span><span>HIDDEN TRUTH ENGINE<small>TEXT INTELLIGENCE LAB</small></span></a><button id="theme" class="ghost" aria-label="Toggle theme">◐</button></header>
+    <section class="hero"><p class="eyebrow">OBSERVE · QUESTION · CONNECT</p><h1>Look beyond<br><em>the obvious.</em></h1><p class="intro">Explore claims, uncertainty, contradictions, and recurring ideas hidden inside a piece of text.</p></section>
+    <section class="workspace glass">
+      <div class="section-head"><div><span class="step">01 / INPUT</span><h2>What should we examine?</h2></div><span class="local">LOCAL PREVIEW</span></div>
+      <textarea id="source" maxlength="30000" placeholder="Paste an article, statement, conversation, or any text here…"></textarea>
+      <div class="actions"><span id="count">0 / 30,000</span><button id="analyze" class="primary">Analyze text <span>↗</span></button></div>
+      <p class="hint">Your text is analyzed in this browser for the preview. It is not uploaded or independently fact-checked.</p>
+    </section>
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="section-head"><div><span class="step">02 / FINDINGS</span><h2>Analysis overview</h2></div><span class="local">HEURISTIC · NOT FACT-CHECKED</span></div>
+      <div class="metrics"><article class="glass metric"><small>WORDS</small><strong id="words">0</strong></article><article class="glass metric"><small>CLAIM SIGNALS</small><strong id="claims">0</strong></article><article class="glass metric"><small>UNCERTAINTY</small><strong id="uncertainty">0</strong></article></div>
+      <div class="glass report"><h3>Signals worth examining</h3><div id="findings"></div></div>
+      <div class="glass report"><h3>Repeated concepts</h3><div id="concepts"></div></div>
+      <p class="disclaimer">A language pattern is not evidence that a statement is true or false. Verify important claims using reliable, independent sources.</p>
+    </section>
+    <footer>ST AI · An evidence-oriented exploration tool <span>v0.1.0</span></footer>
+  </main><script src="app.js"></script>
+</body></html>

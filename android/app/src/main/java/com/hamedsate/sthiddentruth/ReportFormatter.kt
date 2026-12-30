@@ -120,7 +120,7 @@ object ReportFormatter {
             evidenceSources.forEachIndexed { index, source ->
                 out.appendLine((index + 1).toString() + ". " + source.title)
                 out.appendLine(
-                    "   " + source.domain +
+                    "   " + source.provider + " • " + source.domain +
                         if (source.publishedAt.isNotBlank()) {
                             (if (persian) " • تاریخ صفحه: " else " • Page date: ") + source.publishedAt
                         } else {

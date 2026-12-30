@@ -107,6 +107,7 @@ private fun STTruthApp() {
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
                         .imePadding()
                         .padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -472,6 +473,11 @@ private fun STTruthApp() {
                                             "هم‌پوشانی: " + (candidate.similarity * 100).toInt() + "٪",
                                             "Overlap: " + (candidate.similarity * 100).toInt() + "%"
                                         ),
+                                        color = muted,
+                                        fontSize = 11.sp
+                                    )
+                                    Text(
+                                        label("سطح اطمینان: پایین (نیازمند بازبینی)", "Confidence: low (review required)"),
                                         color = muted,
                                         fontSize = 11.sp
                                     )

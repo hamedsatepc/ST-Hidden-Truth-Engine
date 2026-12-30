@@ -76,10 +76,12 @@ object EncryptedSecretStore {
             .getString(SECRET_KEY, null).isNullOrBlank()
 
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val removed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .remove(SECRET_KEY)
             .commit()
+        if (!removed) return
+
         runCatching {
             KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
                 .deleteEntry(KEY_ALIAS)
@@ -100,6 +102,7 @@ object EncryptedSecretStore {
                 KEY_ALIAS,
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
             )
+                .setKeySize(256)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setRandomizedEncryptionRequired(true)

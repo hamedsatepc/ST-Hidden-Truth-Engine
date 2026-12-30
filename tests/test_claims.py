@@ -1,4 +1,5 @@
 import unittest
+
 from engine.claims import find_contradiction_candidates
 
 
@@ -10,6 +11,7 @@ class ContradictionCandidateTests(unittest.TestCase):
         ])
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["status"], "candidate_only")
+        self.assertIn("sky", result[0]["shared_terms"])
 
     def test_does_not_flag_same_polarity(self):
         result = find_contradiction_candidates([
@@ -24,6 +26,22 @@ class ContradictionCandidateTests(unittest.TestCase):
             "The engine is not working.",
         ])
         self.assertEqual(result, [])
+
+    def test_detects_persian_opposite_polarity(self):
+        result = find_contradiction_candidates([
+            "تهران پایتخت ایران است.",
+            "تهران پایتخت ایران نیست.",
+        ])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["status"], "candidate_only")
+        self.assertIn("تهران", result[0]["shared_terms"])
+
+    def test_detects_english_contraction_negation(self):
+        result = find_contradiction_candidates([
+            "The engine is active today.",
+            "The engine isn't active today.",
+        ])
+        self.assertEqual(len(result), 1)
 
 
 if __name__ == "__main__":

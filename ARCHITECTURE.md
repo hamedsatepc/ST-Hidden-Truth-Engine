@@ -16,7 +16,7 @@ This path is local and does not invoke network services.
 
 ### Evidence discovery path
 
-Evidence search is a separate user action attached to each extracted claim.
+Evidence search is a separate user action attached to an extracted claim or a custom phrase typed by the user.
 
 - WikipediaSearchClient provides a no-key search path.
 - BraveSearchClient provides broader web search when the user configures their own Brave API key.
@@ -39,7 +39,7 @@ The static frontend is an independent preliminary browser-side analysis demo. It
 
 - Android network access is used only for the explicit external search path.
 - All network endpoints use HTTPS.
-- The full source document is not sent to search providers; only the selected search query is.
+- The full source document is not sent to search providers; only the exact claim or custom query submitted by the user is.
 - Search API keys are user-owned, locally encrypted, and excluded from Git.
 - No ST backend, user account, or telemetry service is required.
 - Debug APKs are for testing. Production updates should always be signed with the same privately controlled release keystore.

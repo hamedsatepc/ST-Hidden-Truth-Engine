@@ -73,6 +73,12 @@ class TruthAnalyzerTest {
     }
 
     @Test
+    fun recognizesSpacedPersianCompoundVerb() {
+        val report = TruthAnalyzer.analyze("این دستگاه به صورت خودکار فعال می شود.")
+        assertEquals(1, report.potentialClaims.size)
+    }
+
+    @Test
     fun rejectsPairsBelowJaccardOverlapThreshold() {
         val report = TruthAnalyzer.analyze(
             "The engine is active today. The engine is not active today under all operating conditions."

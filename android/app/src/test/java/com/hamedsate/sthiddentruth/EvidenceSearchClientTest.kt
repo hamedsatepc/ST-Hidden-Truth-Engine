@@ -59,6 +59,7 @@ class EvidenceSearchClientTest {
                   {
                     "title": "تهران",
                     "pageid": 123,
+                    "timestamp": "2026-12-29T10:00:00Z",
                     "snippet": "<span class=\"searchmatch\">تهران</span> پایتخت ایران است."
                   }
                 ]
@@ -73,6 +74,7 @@ class EvidenceSearchClientTest {
         assertEquals("https://fa.wikipedia.org/?curid=123", result[0].url)
         assertEquals("fa.wikipedia.org", result[0].domain)
         assertEquals("ویکی‌پدیای فارسی", result[0].provider)
+        assertEquals("2026-12-29T10:00:00Z", result[0].publishedAt)
         assertFalse(result[0].snippet.contains("<span"))
         assertTrue(result[0].snippet.contains("تهران"))
     }

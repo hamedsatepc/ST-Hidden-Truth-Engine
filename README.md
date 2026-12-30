@@ -4,7 +4,7 @@ ST Hidden Truth Engine is a text-investigation toolkit. It extracts review cues 
 
 ## Android app
 
-The native Android app is built with Kotlin and Jetpack Compose. Its current feature set (0.3.0):
+The native Android app is built with Kotlin and Jetpack Compose. Its current feature set (0.3.1):
 
 - Persian and English interface, with the selected language and light/dark theme remembered locally.
 - Text-only input with a 30,000-character limit, paste, sample text, and clear actions.

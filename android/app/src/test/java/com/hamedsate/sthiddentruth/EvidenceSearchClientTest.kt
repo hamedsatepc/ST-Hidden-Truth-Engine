@@ -7,6 +7,24 @@ import org.junit.Test
 
 class EvidenceSearchClientTest {
     @Test
+    fun normalizesBraveQueryToDocumentedCharacterAndWordLimits() {
+        val longQuery = (1..120).joinToString(" ") { "term$it" }
+        val normalized = BraveSearchClient.normalizeQuery(longQuery)
+
+        assertTrue(normalized.length <= 600)
+        assertTrue(normalized.split(Regex("\\s+")).size <= 75)
+        assertTrue(normalized.startsWith("term1"))
+    }
+
+    @Test
+    fun trimsWhitespaceFromShortBraveQueries() {
+        assertEquals(
+            "the engine is active",
+            BraveSearchClient.normalizeQuery("  the engine is active  ")
+        )
+    }
+
+    @Test
     fun parsesBraveResultsWithSourceMetadata() {
         val json = """
             {

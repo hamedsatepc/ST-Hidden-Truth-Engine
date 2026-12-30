@@ -22,7 +22,8 @@ Evidence search is a separate user action attached to each extracted claim.
 - BraveSearchClient provides broader web search when the user configures their own Brave API key.
 - EncryptedSecretStore uses AES-GCM backed by Android Keystore for local API-key storage.
 - EvidenceSource standardizes titles, links, snippets, domains, provider names, and available publication metadata.
-- ReportFormatter can append retrieved references to a user-requested export.
+- Users can manually mark each source as supporting, opposing, or contextual; these labels are user assessments, not automated judgments.
+- ReportFormatter can append retrieved references and the user's assessment counts to a user-requested export.
 
 The app displays discovery results and does not infer a truth verdict from search ranking or snippets.
 

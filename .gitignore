@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Build outputs and reports
+*.apk
+*.aab
+*.dex
+report.json
+dist/
+
+# Signing material — never commit private keys
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+
+# OS/editor files
+.DS_Store
+Thumbs.db

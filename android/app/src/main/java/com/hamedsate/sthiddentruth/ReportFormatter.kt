@@ -11,9 +11,21 @@ object ReportFormatter {
             out.appendLine("گزارش موتور ST Hidden Truth Engine")
             out.appendLine("واژه‌ها: " + report.wordCount)
             out.appendLine("جمله‌ها: " + report.sentenceCount)
+            out.appendLine("پاراگراف‌ها: " + report.paragraphCount)
+            out.appendLine("میانگین واژه در جمله: " + "%.1f".format(java.util.Locale.ROOT, report.averageWordsPerSentence))
             out.appendLine("ادعاهای احتمالی: " + report.potentialClaims.size)
             appendList(out, "ادعاهای احتمالی", report.potentialClaims)
             appendList(out, "نشانه‌های عدم‌قطعیت", report.uncertaintyMarkers)
+            appendTextSignals(out, "زبان مطلق یا قطعی", report.absoluteLanguageSignals)
+            appendTextSignals(out, "عبارت‌های علت‌ومعلولی", report.causalSignals)
+            appendTextSignals(out, "ارجاع به منبع یا گزارش", report.attributionSignals)
+            out.appendLine()
+            out.appendLine("جمله‌های دارای عدد یا مقدار:")
+            if (report.numericStatements.isEmpty()) out.appendLine("موردی پیدا نشد.")
+            report.numericStatements.forEach { item ->
+                out.appendLine("- جمله \${item.sentenceIndex}: \${item.sentence}")
+                out.appendLine("  اعداد: " + item.numbers.joinToString("، "))
+            }
             out.appendLine()
             out.appendLine("مفاهیم پرتکرار:")
             if (report.repeatedConcepts.isEmpty()) out.appendLine("موردی پیدا نشد.")
@@ -27,17 +39,37 @@ object ReportFormatter {
                 out.appendLine((index + 1).toString() + ". " + candidate.first)
                 out.appendLine("   ↔ " + candidate.second)
                 out.appendLine("   واژه‌های مشترک: " + candidate.sharedTerms.joinToString("، "))
-                out.appendLine("   هم‌پوشانی: " + (candidate.similarity * 100).toInt() + "٪")
+                out.appendLine("   هم‌پوشانی واژگانی: " + (candidate.similarity * 100).toInt() + "٪")
             }
             out.appendLine()
-            out.appendLine("محدودیت: این گزارش صحت ادعاها را تأیید نمی‌کند. نتایج، نشانه‌های متنی مقدماتی هستند و به بررسی انسانی نیاز دارند.")
+            out.appendLine("جمله‌های مشابه یا تکراری:")
+            if (report.similarSentenceCandidates.isEmpty()) out.appendLine("موردی پیدا نشد.")
+            report.similarSentenceCandidates.forEachIndexed { index, item ->
+                out.appendLine((index + 1).toString() + ". [\${item.firstIndex}] \${item.first}")
+                out.appendLine("   [\${item.secondIndex}] \${item.second}")
+                out.appendLine("   شباهت واژگانی: " + (item.similarity * 100).toInt() + "٪")
+            }
+            out.appendLine()
+            out.appendLine("محدودیت: این گزارش صحت ادعاها را تأیید نمی‌کند. نشانه‌ها بر اساس الگوهای زبانی و مقایسه واژه‌ها استخراج شده‌اند؛ نتایج ممکن است خطا داشته باشند و نیازمند بررسی انسانی و منابع مستقل هستند.")
         } else {
             out.appendLine("ST Hidden Truth Engine — Analysis Report")
             out.appendLine("Words: " + report.wordCount)
             out.appendLine("Sentences: " + report.sentenceCount)
+            out.appendLine("Paragraphs: " + report.paragraphCount)
+            out.appendLine("Average words per sentence: " + "%.1f".format(java.util.Locale.ROOT, report.averageWordsPerSentence))
             out.appendLine("Potential claims: " + report.potentialClaims.size)
             appendList(out, "Potential claims", report.potentialClaims)
             appendList(out, "Uncertainty signals", report.uncertaintyMarkers)
+            appendTextSignals(out, "Absolute-language signals", report.absoluteLanguageSignals)
+            appendTextSignals(out, "Causal-language signals", report.causalSignals)
+            appendTextSignals(out, "Source-attribution signals", report.attributionSignals)
+            out.appendLine()
+            out.appendLine("Statements containing numbers:")
+            if (report.numericStatements.isEmpty()) out.appendLine("None found.")
+            report.numericStatements.forEach { item ->
+                out.appendLine("- Sentence \${item.sentenceIndex}: \${item.sentence}")
+                out.appendLine("  Numbers: " + item.numbers.joinToString(", "))
+            }
             out.appendLine()
             out.appendLine("Repeated concepts:")
             if (report.repeatedConcepts.isEmpty()) out.appendLine("None found.")
@@ -51,10 +83,18 @@ object ReportFormatter {
                 out.appendLine((index + 1).toString() + ". " + candidate.first)
                 out.appendLine("   ↔ " + candidate.second)
                 out.appendLine("   Shared terms: " + candidate.sharedTerms.joinToString(", "))
-                out.appendLine("   Overlap: " + (candidate.similarity * 100).toInt() + "%")
+                out.appendLine("   Lexical overlap: " + (candidate.similarity * 100).toInt() + "%")
             }
             out.appendLine()
-            out.appendLine("Limitation: This report does not verify claims. Results are preliminary text signals and require human review.")
+            out.appendLine("Similar or repeated sentences:")
+            if (report.similarSentenceCandidates.isEmpty()) out.appendLine("None found.")
+            report.similarSentenceCandidates.forEachIndexed { index, item ->
+                out.appendLine((index + 1).toString() + ". [\${item.firstIndex}] \${item.first}")
+                out.appendLine("   [\${item.secondIndex}] \${item.second}")
+                out.appendLine("   Lexical similarity: " + (item.similarity * 100).toInt() + "%")
+            }
+            out.appendLine()
+            out.appendLine("Limitation: This report does not verify claims. Signals are extracted from language patterns and word comparisons; results can be wrong and require human review and independent sources.")
         }
         return out.toString().trim()
     }
@@ -67,6 +107,19 @@ object ReportFormatter {
         } else {
             items.forEachIndexed { index, item ->
                 out.appendLine((index + 1).toString() + ". " + item)
+            }
+        }
+    }
+
+    private fun appendTextSignals(out: StringBuilder, title: String, items: List<TextSignal>) {
+        out.appendLine()
+        out.appendLine(title + ":")
+        if (items.isEmpty()) {
+            out.appendLine("None found.")
+        } else {
+            items.forEach { item ->
+                out.appendLine("- [\${item.sentenceIndex}] \${item.sentence}")
+                out.appendLine("  Matched terms: " + item.matchedTerms.joinToString(", "))
             }
         }
     }

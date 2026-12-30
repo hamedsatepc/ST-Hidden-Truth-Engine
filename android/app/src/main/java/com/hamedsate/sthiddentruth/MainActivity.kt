@@ -72,7 +72,7 @@ private fun STTruthApp() {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var useBrave by remember { mutableStateOf(preferences.getBoolean("use_brave_search", false)) }
     var hasBraveKey by remember { mutableStateOf(runCatching { EncryptedSecretStore.hasSecret(context) }.getOrDefault(false)) }
-    var braveKeyDraft by rememberSaveable { mutableStateOf("") }
+    var braveKeyDraft by remember { mutableStateOf("") }
     var evidenceQuery by rememberSaveable { mutableStateOf("") }
     var evidenceSources by remember { mutableStateOf<List<EvidenceSource>>(emptyList()) }
     var evidenceError by remember { mutableStateOf<String?>(null) }

@@ -83,13 +83,18 @@ private fun STTruthApp() {
     }
 
     fun searchForClaim(claim: String) {
-        val query = claim.trim().take(600)
+        val useBraveSnapshot = useBrave
+        val trimmed = claim.trim()
+        val query = if (useBraveSnapshot) {
+            trimmed.take(600).split(Regex("\\s+")).take(75).joinToString(" ")
+        } else {
+            trimmed.take(300)
+        }
         if (query.isBlank() || isSearchingEvidence) return
         evidenceQuery = query
         evidenceSources = emptyList()
         evidenceAssessments = emptyMap()
         evidenceError = null
-        val useBraveSnapshot = useBrave
         val queryLanguage = if (query.any { it in '\u0600'..'\u06FF' }) "fa" else "en"
         scope.launch {
             isSearchingEvidence = true

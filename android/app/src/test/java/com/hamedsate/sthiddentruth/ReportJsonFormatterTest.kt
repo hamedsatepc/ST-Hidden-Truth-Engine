@@ -25,7 +25,21 @@ class ReportJsonFormatterTest {
     }
 
     @Test
-    fun exportsEvidenceAndUserAssessmentWithoutOriginalInput() {
+    fun privacyNoticeWarnsThatSentenceExcerptsCanReproduceShortInputs() {
+        val originalSentence = "According to the report, 25 users responded."
+        val report = TruthAnalyzer.analyze(originalSentence)
+        val json = JSONObject(ReportJsonFormatter.toJson(report))
+
+        assertFalse(json.has("originalText"))
+        assertEquals(
+            originalSentence,
+            json.getJSONArray("numericStatements").getJSONObject(0).getString("sentence")
+        )
+        assertTrue(json.getString("privacyNotice").contains("part or all of a short input"))
+    }
+
+    @Test
+    fun exportsEvidenceAndUserAssessmentWithoutDedicatedRawInputField() {
         val report = TruthAnalyzer.analyze("A blue notebook rests beside the quiet window.")
         val source = EvidenceSource(
             title = "Independent research",
@@ -50,7 +64,7 @@ class ReportJsonFormatterTest {
         assertEquals("Selected claim", evidence.getString("query"))
         assertEquals("supports", exportedSource.getString("userAssessment"))
         assertEquals(source.url, exportedSource.getString("url"))
-        assertFalse(json.toString().contains("Private original text"))
+        assertFalse(json.has("originalText"))
         assertTrue(evidence.getString("assessmentNotice").contains("user-assigned"))
         val graphEdge = json.getJSONObject("investigationGraph")
             .getJSONArray("edges").getJSONObject(0)

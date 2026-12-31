@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /**
  * Stable, versioned JSON representation of an analysis report.
- * Export contains extracted signals and explicitly retrieved sources, not the original input text.
+ * Export has no dedicated raw-input field. Extracted sentence excerpts can still reproduce input text.
  */
 object ReportJsonFormatter {
     fun toJson(
@@ -19,6 +19,10 @@ object ReportJsonFormatter {
         root.put("schemaVersion", "1.0")
         root.put("product", "ST Hidden Truth Engine")
         root.put("generatedAt", generatedAt)
+        root.put(
+            "privacyNotice",
+            "There is no dedicated full-input field. Extracted sentence-level signals and evidence queries may reproduce part or all of a short input; review this file before sharing."
+        )
 
         val metrics = JSONObject()
             .put("wordCount", report.wordCount)

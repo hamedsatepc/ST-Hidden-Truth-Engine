@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ST Hidden Truth Engine
+GenericName=Text Investigation Tool
+Comment=Explore linguistic signals and evidence relationships in text
+Exec=/usr/bin/st-hidden-truth-engine
+Icon=st-hidden-truth-engine
+Terminal=false
+Categories=Utility;Education;Office;
+Keywords=text;research;claims;evidence;analysis;
+StartupNotify=true

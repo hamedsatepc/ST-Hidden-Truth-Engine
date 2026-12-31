@@ -99,7 +99,7 @@ object InvestigationGraphBuilder {
                     fromNodeId = queryId,
                     toNodeId = sourceId,
                     relation = relation,
-                    userAssigned = assessment in setOf("supports", "opposes", "context")
+                    userAssigned = assessment == "supports" || assessment == "opposes" || assessment == "context"
                 )
             }
         }

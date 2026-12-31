@@ -1,0 +1,54 @@
+package com.hamedsate.sthiddentruth
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ReportJsonFormatterTest {
+    @Test
+    fun exportsVersionedStructuredAnalysisAndLimitations() {
+        val report = TruthAnalyzer.analyze("Everyone always agrees. According to the report, 25 users responded.")
+        val json = JSONObject(ReportJsonFormatter.toJson(report, generatedAt = 1234L))
+
+        assertEquals("1.0", json.getString("schemaVersion"))
+        assertEquals("ST Hidden Truth Engine", json.getString("product"))
+        assertEquals(1234L, json.getLong("generatedAt"))
+        assertEquals(report.wordCount, json.getJSONObject("metrics").getInt("wordCount"))
+        assertTrue(json.getJSONArray("potentialClaims").length() > 0)
+        assertTrue(json.getJSONArray("absoluteLanguageSignals").length() > 0)
+        assertTrue(json.getJSONArray("numericStatements").length() > 0)
+        assertTrue(json.getJSONArray("limitations").getString(0).contains("does not verify"))
+    }
+
+    @Test
+    fun exportsEvidenceAndUserAssessmentWithoutOriginalInput() {
+        val report = TruthAnalyzer.analyze("Private original text should not be exported.")
+        val source = EvidenceSource(
+            title = "Independent research",
+            url = "https://example.org/research",
+            snippet = "A source excerpt",
+            domain = "example.org",
+            publishedAt = "2026-12-20",
+            provider = "Wikipedia"
+        )
+        val json = JSONObject(
+            ReportJsonFormatter.toJson(
+                report,
+                evidenceSources = listOf(source),
+                evidenceAssessments = mapOf(source.url to "supports"),
+                evidenceQuery = "Selected claim",
+                generatedAt = 1L
+            )
+        )
+        val evidence = json.getJSONObject("evidence")
+        val exportedSource = evidence.getJSONArray("sources").getJSONObject(0)
+
+        assertEquals("Selected claim", evidence.getString("query"))
+        assertEquals("supports", exportedSource.getString("userAssessment"))
+        assertEquals(source.url, exportedSource.getString("url"))
+        assertFalse(json.toString().contains("Private original text"))
+        assertTrue(evidence.getString("assessmentNotice").contains("user-assigned"))
+    }
+}

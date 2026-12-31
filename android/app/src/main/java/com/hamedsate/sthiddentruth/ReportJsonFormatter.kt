@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /**
  * Stable, versioned JSON representation of an analysis report.
- * Export contains extracted signals and explicitly retrieved sources, not the original input text.
+ * Export has no dedicated raw-input field. Extracted sentence excerpts can still reproduce input text.
  */
 object ReportJsonFormatter {
     fun toJson(
@@ -19,6 +19,10 @@ object ReportJsonFormatter {
         root.put("schemaVersion", "1.0")
         root.put("product", "ST Hidden Truth Engine")
         root.put("generatedAt", generatedAt)
+        root.put(
+            "privacyNotice",
+            "There is no dedicated full-input field. Extracted sentence-level signals and evidence queries may reproduce part or all of a short input; review this file before sharing."
+        )
 
         val metrics = JSONObject()
             .put("wordCount", report.wordCount)
@@ -81,6 +85,38 @@ object ReportJsonFormatter {
                         .put("userAssessment", evidenceAssessments[source.url] ?: JSONObject.NULL))
                 }
             })
+        )
+        val graph = InvestigationGraphBuilder.build(
+            report = report,
+            evidenceQuery = evidenceQuery,
+            evidenceSources = evidenceSources,
+            evidenceAssessments = evidenceAssessments
+        )
+        root.put("investigationGraph", JSONObject()
+            .put("nodes", JSONArray().apply {
+                graph.nodes.forEach { node ->
+                    put(JSONObject()
+                        .put("id", node.id)
+                        .put("type", node.type)
+                        .put("label", node.label)
+                        .put("detail", node.detail))
+                }
+            })
+            .put("edges", JSONArray().apply {
+                graph.edges.forEach { edge ->
+                    put(JSONObject()
+                        .put("fromNodeId", edge.fromNodeId)
+                        .put("toNodeId", edge.toNodeId)
+                        .put("relation", edge.relation)
+                        .put("score", edge.score ?: JSONObject.NULL)
+                        .put("sharedTerms", strings(edge.sharedTerms))
+                        .put("userAssigned", edge.userAssigned))
+                }
+            })
+            .put("limitations", JSONArray()
+                .put("Contradiction and similarity links are lexical review candidates, not verified relationships.")
+                .put("Source support, opposition, and context labels are assigned by the user.")
+            )
         )
         root.put(
             "limitations",

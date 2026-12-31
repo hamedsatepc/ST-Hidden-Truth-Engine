@@ -2,7 +2,7 @@ package com.hamedsate.sthiddentruth
 
 /**
  * Produces a plain-text summary for copying or sharing.
- * The original input is intentionally not appended to the report.
+ * No separate full-input block is appended, but extracted sentence excerpts may reproduce input text.
  */
 object ReportFormatter {
     fun toPlainText(
@@ -56,6 +56,8 @@ object ReportFormatter {
                 out.appendLine("   شباهت واژگانی: " + (item.similarity * 100).toInt() + "٪")
             }
             out.appendLine()
+            out.appendLine("حریم خصوصی: این گزارش متن کامل را در یک بخش جداگانه اضافه نمی‌کند؛ اما جمله‌های استخراج‌شده ممکن است بخشی یا تمام یک ورودی کوتاه را بازتاب دهند. پیش از اشتراک‌گذاری، گزارش را بررسی کنید.")
+            out.appendLine()
             out.appendLine("محدودیت: این گزارش صحت ادعاها را تأیید نمی‌کند. نشانه‌ها بر اساس الگوهای زبانی و مقایسه واژه‌ها استخراج شده‌اند؛ نتایج ممکن است خطا داشته باشند و نیازمند بررسی انسانی و منابع مستقل هستند.")
         } else {
             out.appendLine("ST Hidden Truth Engine — Analysis Report")
@@ -99,6 +101,8 @@ object ReportFormatter {
                 out.appendLine("   [${item.secondIndex}] ${item.second}")
                 out.appendLine("   Lexical similarity: " + (item.similarity * 100).toInt() + "%")
             }
+            out.appendLine()
+            out.appendLine("Privacy: This report does not append a separate full-input block, but extracted sentence excerpts may reproduce part or all of a short input. Review it before sharing.")
             out.appendLine()
             out.appendLine("Limitation: This report does not verify claims. Signals are extracted from language patterns and word comparisons; results can be wrong and require human review and independent sources.")
         }

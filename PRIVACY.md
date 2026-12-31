@@ -23,7 +23,7 @@ Removing the key from Settings deletes its stored encrypted value. Uninstalling 
 
 ## Reports and sharing
 
-Copying or sharing a report is initiated by the user. If online search results have been retrieved, the report can include their titles, domains, snippets, and URLs. The app does not silently upload or share reports.
+Copying or sharing a report is initiated by the user. If online search results have been retrieved, the report can include their titles, domains, snippets, and URLs. The report does not append a separate full-input block, but sentence excerpts retained for extracted signals may reproduce part or all of a short input. The app displays a privacy notice in the report; users should review the content before sharing. The app does not silently upload or share reports.
 
 ## Limits
 
@@ -37,4 +37,4 @@ When a user explicitly saves an investigation, the original text and a title/tim
 
 ## JSON report export (Android 1.2.0)
 
-JSON exports are initiated by the user and written to a destination selected through Android's system document picker. The export contains extracted analysis signals and, when present, metadata for sources explicitly retrieved by the user. It does not include the full original input text. The user is responsible for the destination and subsequent handling of the exported file. User-assigned source assessments are exported as labels and are not represented as automated truth verdicts.
+JSON exports are initiated by the user and written to a destination selected through Android's system document picker. The export contains extracted analysis signals and, when present, metadata for sources explicitly retrieved by the user. The JSON schema has no dedicated field containing the complete original input. However, sentence-level excerpts retained in extracted signals (such as numeric statements, claims, or candidate pairs) may reproduce part or all of a short input. The JSON includes a privacy notice explaining this; review the exported file before sharing it. The user is responsible for the destination and subsequent handling of the exported file. User-assigned source assessments are exported as labels and are not represented as automated truth verdicts.

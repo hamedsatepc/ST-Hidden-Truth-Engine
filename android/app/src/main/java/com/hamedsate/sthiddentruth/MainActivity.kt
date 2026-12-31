@@ -626,6 +626,20 @@ private fun STTruthApp() {
                             )
                         }
 
+                        InvestigationGraphCard(
+                            graph = InvestigationGraphBuilder.build(
+                                report = result,
+                                evidenceQuery = evidenceQuery,
+                                evidenceSources = evidenceSources,
+                                evidenceAssessments = evidenceAssessments
+                            ),
+                            background = glass,
+                            foreground = foreground,
+                            muted = muted,
+                            accent = accent,
+                            isFa = persianUi
+                        )
+
                         ResultListCard(
                             label("نشانه‌های عدم‌قطعیت", "Uncertainty signals"),
                             result.uncertaintyMarkers,
@@ -1390,6 +1404,132 @@ private fun ResultListCard(
                     Spacer(Modifier.width(7.dp))
                     Text(item, color = foreground, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun InvestigationGraphCard(
+    graph: InvestigationGraph,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    accent: Color,
+    isFa: Boolean
+) {
+    val nodesById = graph.nodes.associateBy { it.id }
+    GlassCard(background) {
+        Text(
+            if (isFa) "گراف ارتباط شواهد" else "EVIDENCE RELATIONSHIP GRAPH",
+            color = foreground,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            if (isFa) {
+                "${graph.nodes.size} گره • ${graph.edges.size} ارتباط"
+            } else {
+                "${graph.nodes.size} nodes • ${graph.edges.size} relationships"
+            },
+            color = accent,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold
+        )
+        if (graph.edges.isEmpty()) {
+            Text(
+                if (isFa) {
+                    "هنوز ارتباطی برای نمایش وجود ندارد. برای دیدن ارتباط منابع، یک ادعا را جست‌وجو و منابع را به‌صورت دستی ارزیابی کن."
+                } else {
+                    "No relationships are available yet. Search for a claim and manually assess sources to connect them."
+                },
+                color = muted,
+                fontSize = 12.sp
+            )
+        } else {
+            graph.edges.forEachIndexed { index, edge ->
+                val from = nodesById[edge.fromNodeId]
+                val to = nodesById[edge.toNodeId]
+                if (from != null && to != null) {
+                    if (index > 0) HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                    Text(
+                        when (edge.relation) {
+                            "possible_contradiction" -> if (isFa) "نامزد تناقض واژگانی" else "POSSIBLE LEXICAL CONTRADICTION"
+                            "near_duplicate" -> if (isFa) "جمله‌های بسیار مشابه" else "NEAR-DUPLICATE SENTENCES"
+                            "user_assessed_supports" -> if (isFa) "برچسب دستی کاربر: مؤید" else "USER-MARKED: SUPPORTS"
+                            "user_assessed_opposes" -> if (isFa) "برچسب دستی کاربر: مخالف" else "USER-MARKED: OPPOSES"
+                            "user_assessed_context" -> if (isFa) "برچسب دستی کاربر: زمینه‌ای" else "USER-MARKED: CONTEXT"
+                            else -> if (isFa) "منبع هنوز ارزیابی نشده" else "SOURCE NOT YET ASSESSED"
+                        },
+                        color = accent,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    GraphNodeSurface(from, background, foreground, muted, isFa)
+                    Text("↓", color = muted, fontSize = 16.sp)
+                    GraphNodeSurface(to, background, foreground, muted, isFa)
+                    if (edge.sharedTerms.isNotEmpty()) {
+                        Text(
+                            (if (isFa) "واژه‌های مشترک: " else "Shared terms: ") +
+                                edge.sharedTerms.joinToString(if (isFa) "، " else ", "),
+                            color = muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                    if (edge.score != null) {
+                        Text(
+                            (if (isFa) "شباهت واژگانی: " else "Lexical similarity: ") +
+                                (edge.score * 100).toInt() + "%",
+                            color = muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            if (isFa) {
+                "این گراف فقط ارتباط‌های واژگانی و برچسب‌های دستی را نشان می‌دهد؛ هیچ رابطه‌ای به‌معنای اثبات صحت یا نادرستی ادعا نیست."
+            } else {
+                "This graph shows lexical review candidates and user-assigned labels only; no relationship proves or disproves a claim."
+            },
+            color = muted,
+            fontSize = 10.sp
+        )
+    }
+}
+
+@Composable
+private fun GraphNodeSurface(
+    node: InvestigationGraphNode,
+    background: Color,
+    foreground: Color,
+    muted: Color,
+    isFa: Boolean
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = foreground.copy(alpha = 0.035f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, muted.copy(alpha = 0.18f))
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                if (node.type == "source") {
+                    if (isFa) "منبع" else "SOURCE"
+                } else {
+                    if (isFa) "متن / ادعا" else "STATEMENT"
+                },
+                color = muted,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(node.label, color = foreground, fontSize = 12.sp)
+            if (node.detail.isNotBlank()) {
+                Text(node.detail, color = muted, fontSize = 9.sp)
             }
         }
     }

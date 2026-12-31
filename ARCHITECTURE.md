@@ -1,4 +1,4 @@
-# Architecture — ST Hidden Truth Engine 1.2.0
+# Architecture — ST Hidden Truth Engine 1.3.0
 
 ## Android application
 
@@ -31,6 +31,18 @@ The app displays discovery results and does not infer a truth verdict from searc
 
 The Android app stores saved cases in a private SQLite database. Each record contains a user-defined or automatically derived title, the original text, and a creation timestamp. The latest 100 records are retained. Opening a case reloads its text and reruns the local analyzer; the database is never used as a remote sync service.
 
+## Investigation relationship graph
+
+InvestigationGraphBuilder creates a local, deterministic graph from the current analysis report and the sources explicitly retrieved for the selected query.
+
+- Statement nodes represent extracted potential claims and statements referenced by contradiction or near-duplicate candidates.
+- Local edges represent possible lexical contradictions or near-duplicate wording and include shared terms and similarity scores where available.
+- Source nodes represent retrieved evidence references.
+- Source edges use only the user's explicit assessment (supports, opposes, context); sources without a manual label remain unassessed.
+- The graph is rendered in the Android report and serialized in JSON exports.
+
+The graph does not infer that a source proves a claim. It does not semantically determine whether statements agree, conflict, or refer to the same event. Every relationship is a review aid and must be checked against the full source.
+
 ## Python engine
 
 The Python package in engine/ mirrors the deterministic signal extraction for CLI and JSON report workflows. It is not currently used as a remote service by the Android app.
@@ -51,4 +63,4 @@ The static frontend is an independent preliminary browser-side analysis demo. It
 
 ## Structured JSON report export
 
-The Android app serializes an analysis report using a versioned JSON schema. The export contains aggregate metrics, extracted heuristic signals, possible contradiction and similarity candidates, and metadata for sources explicitly retrieved by the user. Source assessments are represented as user-assigned labels. The original complete input text is intentionally excluded from this export. The user chooses the destination through Android's system document picker.
+The Android app serializes an analysis report using a versioned JSON schema and can also create a plain-text copy/share report. Both formats contain extracted heuristic signals, sentence excerpts, possible contradiction and similarity candidates, and (when requested) metadata for sources explicitly retrieved by the user. Source assessments are represented as user-assigned labels. Neither format appends a separate full-input block. However, retained sentence excerpts may reproduce part or all of a short input. Both reports include a privacy notice explaining this; users should review the content before sharing. For JSON, the user chooses the destination through Android's system document picker.

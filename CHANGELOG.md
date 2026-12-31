@@ -2,6 +2,22 @@
 
 All notable project changes are recorded here.
 
+## 1.3.0 — 2026-12-31
+
+### Evidence intelligence graph
+- Added a relationship graph that links lexical contradiction candidates and near-duplicate statements.
+- Connected retrieved sources to the user-selected investigation query.
+- Distinguished user-assigned supporting, opposing, and contextual labels from unassessed sources.
+- Added graph nodes, edges, relationship labels, shared terms, and similarity scores to JSON exports.
+- Added an in-app relationship view and unit tests for graph integrity and assessment provenance.
+- Bumped the Android app to version 1.3.0 (versionCode 9).
+
+### Trust and limitations
+- Graph relationships are review cues only; lexical similarity does not establish semantic agreement or contradiction.
+- Source assessment edges are explicitly marked as user-assigned, not generated truth judgments.
+- PDF export is not yet implemented.
+- Added explicit privacy notices to JSON and copy/share reports: extracted sentence excerpts may reproduce all of a short input.
+
 ## 1.2.0 — 2026-12-31
 
 ### Structured report export

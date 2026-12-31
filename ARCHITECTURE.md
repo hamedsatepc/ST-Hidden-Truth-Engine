@@ -1,4 +1,4 @@
-# Architecture — ST Hidden Truth Engine 1.1.0
+# Architecture — ST Hidden Truth Engine 1.2.0
 
 ## Android application
 
@@ -47,3 +47,8 @@ The static frontend is an independent preliminary browser-side analysis demo. It
 - Search API keys are user-owned, locally encrypted, and excluded from Git.
 - No ST backend, user account, or telemetry service is required.
 - Debug APKs are for testing. Production updates should always be signed with the same privately controlled release keystore.
+
+
+## Structured JSON report export
+
+The Android app serializes an analysis report using a versioned JSON schema. The export contains aggregate metrics, extracted heuristic signals, possible contradiction and similarity candidates, and metadata for sources explicitly retrieved by the user. Source assessments are represented as user-assigned labels. The original complete input text is intentionally excluded from this export. The user chooses the destination through Android's system document picker.

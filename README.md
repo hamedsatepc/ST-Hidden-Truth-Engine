@@ -20,7 +20,7 @@ The native Android app is built with Kotlin and Jetpack Compose. Its current fea
 - Numeric-statement extraction, including normalized Persian/Arabic digits.
 - Conservative contradiction candidates plus near-duplicate sentence detection, both with shared-term evidence.
 - Expanded copy/share reports that preserve sentence context without appending the original full input.
-- Copy and share report actions. The exported summary includes extracted signals, not the full original input.
+- Copy and share report actions. Reports do not append a separate full-input block, but extracted sentence excerpts may reproduce part or all of a short input; a privacy notice is included before sharing.
 - Save investigation cases to a private on-device SQLite history, reopen them for re-analysis, or delete them. The latest 100 cases are retained.
 - Export a versioned structured JSON report, including extracted signals and retrieved sources with user-assigned assessments. JSON has no dedicated full-input field, but sentence excerpts in extracted signals may reproduce part or all of a short input; review the file before sharing.
 - Build an investigation relationship graph from extracted statement pairs and sources retrieved for the currently selected query.

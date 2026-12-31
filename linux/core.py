@@ -8,7 +8,7 @@ import json
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 MAX_INPUT_CHARS = 30_000
 PRIVACY_NOTICE = (
     "This report contains extracted sentence excerpts and source snippets. "
@@ -55,7 +55,7 @@ def search_wikipedia(query: str, language: str = "fa", limit: int = 8) -> list[d
     request = Request(
         url,
         headers={
-            "User-Agent": "STHiddenTruthEngine/1.0 (desktop text research application)",
+            "User-Agent": "STHiddenTruthEngine/1.1 (desktop text research application)",
             "Accept": "application/json",
         },
     )

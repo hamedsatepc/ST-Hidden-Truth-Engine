@@ -22,7 +22,7 @@ The native Android app is built with Kotlin and Jetpack Compose. Its current fea
 - Expanded copy/share reports that preserve sentence context without appending the original full input.
 - Copy and share report actions. The exported summary includes extracted signals, not the full original input.
 - Save investigation cases to a private on-device SQLite history, reopen them for re-analysis, or delete them. The latest 100 cases are retained.
-- Export a versioned structured JSON report, including extracted signals and retrieved sources with user-assigned assessments. The original input text is excluded from JSON exports.
+- Export a versioned structured JSON report, including extracted signals and retrieved sources with user-assigned assessments. JSON has no dedicated full-input field, but sentence excerpts in extracted signals may reproduce part or all of a short input; review the file before sharing.
 - Build an investigation relationship graph from extracted statement pairs and sources retrieved for the currently selected query.
 - Distinguish lexical contradiction candidates, near-duplicate statements, user-assessed source relationships, and unassessed sources.
 - Include graph nodes, edges, shared terms, and similarity scores in JSON exports; relationship labels remain review cues rather than truth verdicts.

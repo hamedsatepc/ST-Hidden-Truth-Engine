@@ -81,7 +81,9 @@ class MainWindow(QMainWindow):
         self.export_btn.clicked.connect(self.export_report)
         self.history_btn = QPushButton("تاریخچه")
         self.history_btn.clicked.connect(self.show_history)
-        for button in (self.analyze_btn, self.clear_btn, self.export_btn, self.history_btn):
+        self.wiki_btn = QPushButton("جستجوی ویکی‌پدیا")
+        self.wiki_btn.clicked.connect(self.search_sources)
+        for button in (self.analyze_btn, self.clear_btn, self.export_btn, self.history_btn, self.wiki_btn):
             actions.addWidget(button)
         actions.addStretch(1)
         input_layout.addLayout(actions)
@@ -145,6 +147,7 @@ class MainWindow(QMainWindow):
             self.clear_btn.setText("پاک‌کردن")
             self.export_btn.setText("خروجی گرفتن")
             self.history_btn.setText("تاریخچه")
+            self.wiki_btn.setText("جستجوی ویکی‌پدیا")
             self.tabs.setTabText(0, "نمای کلی")
             self.tabs.setTabText(1, "نشانه‌ها")
             self.tabs.setTabText(2, "روابط")
@@ -156,6 +159,7 @@ class MainWindow(QMainWindow):
             self.clear_btn.setText("Clear")
             self.export_btn.setText("Export")
             self.history_btn.setText("History")
+            self.wiki_btn.setText("Search Wikipedia")
             self.tabs.setTabText(0, "Overview")
             self.tabs.setTabText(1, "Signals")
             self.tabs.setTabText(2, "Relationships")
@@ -209,7 +213,32 @@ class MainWindow(QMainWindow):
                                 make_export_payload(r, self.sources)["graph"]["edges"]]),
                "<p>The graph contains candidate relationships, not proof.</p>"]
         self.relationships.setHtml("".join(rel))
-        self.sources_view.setHtml("<p>No external sources retrieved. Use Search Wikipedia to retrieve references for a selected phrase.</p>")
+        self.sources_view.setHtml("<p>No external sources retrieved. Select a phrase in the input and use Search Wikipedia.</p>")
+
+    def search_sources(self):
+        phrase = self.input.textCursor().selectedText().replace("\u2029", " ").strip()
+        if not phrase:
+            QMessageBox.information(self, "Wikipedia", "ابتدا یک عبارت را در متن انتخاب کنید.")
+            return
+        try:
+            self.statusBar().showMessage("Searching Wikipedia…")
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            found = search_wikipedia(phrase, "fa" if self.language == "fa" else "en")
+            QApplication.restoreOverrideCursor()
+            self.sources.extend(found)
+            blocks = []
+            for item in self.sources:
+                title = item.get("title", "Untitled")
+                url = item.get("url", "")
+                snippet = item.get("snippet", "")
+                safe_title = title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                safe_snippet = snippet.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                blocks.append(f'<h3><a href="{url}">{safe_title}</a></h3><p>{safe_snippet}</p><small>Wikipedia · unassessed</small>')
+            self.sources_view.setHtml("".join(blocks) if blocks else "<p>No results found.</p>")
+            self.statusBar().showMessage(f"Retrieved {len(found)} Wikipedia results. They are references, not verification.")
+        except Exception as exc:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, "Wikipedia search failed", str(exc))
 
     @staticmethod
     def _list_html(items):

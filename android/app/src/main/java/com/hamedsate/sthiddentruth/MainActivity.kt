@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -78,6 +80,29 @@ private fun STTruthApp() {
     var evidenceError by remember { mutableStateOf<String?>(null) }
     var isSearchingEvidence by remember { mutableStateOf(false) }
     var evidenceSearchGeneration by remember { mutableStateOf(0) }
+    var pendingJsonExport by remember { mutableStateOf<String?>(null) }
+    val jsonExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val json = pendingJsonExport
+        pendingJsonExport = null
+        if (uri != null && json != null) {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(json) }
+                            ?: error("Unable to open the selected destination.")
+                    }
+                }
+                Toast.makeText(
+                    context,
+                    if (saved.isSuccess) label("گزارش JSON ذخیره شد", "JSON report saved")
+                    else label("ذخیره JSON ناموفق بود", "Could not save JSON report"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
 
     fun clearEvidenceResults() {
         evidenceSearchGeneration += 1
@@ -506,6 +531,17 @@ private fun STTruthApp() {
                                     }
                                 }
                             ) { Text(label("اشتراک", "Share"), color = foreground, fontSize = 12.sp) }
+                            TextButton(
+                                onClick = {
+                                    pendingJsonExport = ReportJsonFormatter.toJson(
+                                        result,
+                                        evidenceSources,
+                                        evidenceAssessments,
+                                        evidenceQuery
+                                    )
+                                    jsonExportLauncher.launch("st-investigation-report.json")
+                                }
+                            ) { Text("JSON", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -758,7 +794,7 @@ private fun STTruthApp() {
                     }
 
                     Text(
-                        "ST HIDDEN TRUTH ENGINE • 1.1.0 • HYBRID",
+                        "ST HIDDEN TRUTH ENGINE • 1.2.0 • HYBRID",
                         color = muted,
                         fontSize = 10.sp,
                         modifier = Modifier.fillMaxWidth()

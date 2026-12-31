@@ -20,6 +20,8 @@ class ReportJsonFormatterTest {
         assertTrue(json.getJSONArray("absoluteLanguageSignals").length() > 0)
         assertTrue(json.getJSONArray("numericStatements").length() > 0)
         assertTrue(json.getJSONArray("limitations").getString(0).contains("does not verify"))
+        assertTrue(json.getJSONObject("investigationGraph").has("nodes"))
+        assertTrue(json.getJSONObject("investigationGraph").has("edges"))
     }
 
     @Test
@@ -50,5 +52,9 @@ class ReportJsonFormatterTest {
         assertEquals(source.url, exportedSource.getString("url"))
         assertFalse(json.toString().contains("Private original text"))
         assertTrue(evidence.getString("assessmentNotice").contains("user-assigned"))
+        val graphEdge = json.getJSONObject("investigationGraph")
+            .getJSONArray("edges").getJSONObject(0)
+        assertEquals("user_assessed_supports", graphEdge.getString("relation"))
+        assertTrue(graphEdge.getBoolean("userAssigned"))
     }
 }

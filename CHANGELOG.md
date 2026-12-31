@@ -2,13 +2,29 @@
 
 All notable project changes are recorded here.
 
+## 1.2.0 — 2026-12-31
+
+### Structured report export
+- Added a versioned JSON report schema (schemaVersion 1.0).
+- Added JSON export through Android's system document picker.
+- Export includes analysis metrics, potential claims, uncertainty markers, repeated concepts, sentence-level language signals, numeric statements, possible contradictions, near-duplicate sentences, and retrieved evidence metadata.
+- Includes user-assigned evidence assessments as labels, not automated verdicts.
+- Excludes the original full input text from JSON exports.
+- Added unit tests for JSON structure, evidence export, and privacy boundary.
+- Bumped the Android app to version 1.2.0 (versionCode 8).
+
+### Limitations
+- JSON export is a structured representation of heuristic signals, not a factual verdict.
+- Retrieved sources are references for human review, not proof.
+- PDF export and claim-to-source graph linking are not yet implemented.
+
 ## 1.1.0 — 2026-12-31
 
 ### Investigation case management
 - Added a private on-device SQLite store for saved investigation cases.
 - Added a saved-cases history view with open and delete actions.
 - Saved cases retain the original text locally; reopening a case reruns the deterministic analysis on-device.
-- History is capped at the latest 100 cases to keep local storage bounded.
+- History is capped at the latest 100 records to keep local storage bounded.
 - Added explicit save-case action after analysis.
 - Bumped the Android app to version 1.1.0 (versionCode 7).
 

@@ -33,3 +33,8 @@ Search result ranking, snippets, and source availability are controlled by the e
 ## Saved investigation cases (Android 1.1.0)
 
 When a user explicitly saves an investigation, the original text and a title/timestamp are stored in the app's private local SQLite database. The latest 100 cases are retained. Cases are available only within the installed app's private storage and are not synchronized to an ST backend. Deleting a case removes that record from the local database. Uninstalling the app or clearing its app data may remove the local history.
+
+
+## JSON report export (Android 1.2.0)
+
+JSON exports are initiated by the user and written to a destination selected through Android's system document picker. The export contains extracted analysis signals and, when present, metadata for sources explicitly retrieved by the user. It does not include the full original input text. The user is responsible for the destination and subsequent handling of the exported file. User-assigned source assessments are exported as labels and are not represented as automated truth verdicts.

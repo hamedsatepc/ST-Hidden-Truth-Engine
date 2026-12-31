@@ -82,6 +82,38 @@ object ReportJsonFormatter {
                 }
             })
         )
+        val graph = InvestigationGraphBuilder.build(
+            report = report,
+            evidenceQuery = evidenceQuery,
+            evidenceSources = evidenceSources,
+            evidenceAssessments = evidenceAssessments
+        )
+        root.put("investigationGraph", JSONObject()
+            .put("nodes", JSONArray().apply {
+                graph.nodes.forEach { node ->
+                    put(JSONObject()
+                        .put("id", node.id)
+                        .put("type", node.type)
+                        .put("label", node.label)
+                        .put("detail", node.detail))
+                }
+            })
+            .put("edges", JSONArray().apply {
+                graph.edges.forEach { edge ->
+                    put(JSONObject()
+                        .put("fromNodeId", edge.fromNodeId)
+                        .put("toNodeId", edge.toNodeId)
+                        .put("relation", edge.relation)
+                        .put("score", edge.score ?: JSONObject.NULL)
+                        .put("sharedTerms", strings(edge.sharedTerms))
+                        .put("userAssigned", edge.userAssigned))
+                }
+            })
+            .put("limitations", JSONArray()
+                .put("Contradiction and similarity links are lexical review candidates, not verified relationships.")
+                .put("Source support, opposition, and context labels are assigned by the user.")
+            )
+        )
         root.put(
             "limitations",
             JSONArray()

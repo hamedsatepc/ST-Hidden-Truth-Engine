@@ -27,7 +27,7 @@ mkdir -p "$DIST_DIR"
     --windowed \
     --name "$APP_NAME" \
     --paths "$ROOT_DIR" \
-    "$ROOT_DIR/linux/st_hidden_truth_engine.py"
+    "$ROOT_DIR/linux/qt_app.py"
 )
 
 BINARY="$DIST_DIR/$APP_NAME"
@@ -54,7 +54,7 @@ Maintainer: ST AI <hamedsatepc@users.noreply.github.com>
 Description: Local-first text investigation and evidence discovery tool
  Explore linguistic signals, possible contradictions, and relationships
  in Persian and English text. External Wikipedia search is user-triggered.
-Depends: libc6, libx11-6, libxext6, libxrender1, libxtst6, libxi6, libxft2, libfontconfig1, libfreetype6
+Depends: libc6, libstdc++6, libglib2.0-0, libxkbcommon0, libfontconfig1, libfreetype6, libegl1, libgl1, libdbus-1-3
 CONTROL
 
 DEB_FILE="$DIST_DIR/${APP_NAME}_${VERSION}_${ARCH}.deb"

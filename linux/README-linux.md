@@ -28,16 +28,16 @@ chmod +x st-hidden-truth-engine
 
 ## Build from source
 
-Requirements: Python 3.10+, Tkinter, PyInstaller, and dpkg-deb.
+Requirements: Python 3.10+, PySide6 (Qt 6), PyInstaller, and dpkg-deb.
 
 On Linux Mint / Ubuntu:
 
 ```bash
 sudo apt update
-sudo apt install python3 python3-tk python3-venv dpkg-dev
+sudo apt install python3 python3-venv dpkg-dev
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --upgrade pip pyinstaller
+python -m pip install --upgrade pip pyinstaller PySide6
 bash linux/package_deb.sh
 ```
 
@@ -46,7 +46,7 @@ The generated Debian package and portable archive are written to `dist/`.
 For development without packaging:
 
 ```bash
-python3 -m linux.st_hidden_truth_engine
+python3 -m linux.qt_app
 ```
 
 ## Features
@@ -59,7 +59,7 @@ python3 -m linux.st_hidden_truth_engine
 - Optional Wikipedia search, initiated by the user for one selected phrase.
 - Local investigation history stored in SQLite (latest 100 cases).
 - Versioned JSON and human-readable text report export.
-- Light/dark interface and Persian/English controls.
+- Native Qt interface with connected Persian letters, full right-to-left layout, and Persian/English controls.
 
 ## Local data and privacy
 

@@ -56,6 +56,9 @@ private fun STTruthApp() {
     }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
+    val investigationStore = remember { InvestigationStore(context) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    var historyRecords by remember { mutableStateOf(emptyList<InvestigationRecord>()) }
 
     var text by rememberSaveable { mutableStateOf("") }
     var dark by remember { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
@@ -260,6 +263,12 @@ private fun STTruthApp() {
                                         preferences.edit().putBoolean("persian_ui", persianUi).apply()
                                     }
                                 ) { Text(if (persianUi) "EN" else "FA", color = foreground) }
+                                TextButton(onClick = {
+                                    historyRecords = runCatching { investigationStore.list() }.getOrDefault(emptyList())
+                                    showHistory = true
+                                }) {
+                                    Text(label("پرونده‌ها", "CASES"), color = foreground, fontSize = 11.sp)
+                                }
                                 TextButton(onClick = { showSettings = true }) {
                                     Text(label("تنظیمات", "SETTINGS"), color = foreground, fontSize = 11.sp)
                                 }
@@ -436,6 +445,18 @@ private fun STTruthApp() {
                     val result = report
                     if (result != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = {
+                                    val saved = runCatching { investigationStore.save(text) }
+                                    saved.onSuccess {
+                                        historyRecords = runCatching { investigationStore.list() }.getOrDefault(emptyList())
+                                        Toast.makeText(context, label("پرونده به‌صورت محلی ذخیره شد", "Investigation saved locally"), Toast.LENGTH_SHORT).show()
+                                    }.onFailure {
+                                        Toast.makeText(context, label("ذخیره پرونده ناموفق بود", "Could not save investigation"), Toast.LENGTH_LONG).show()
+                                    }
+                                },
+                                enabled = text.isNotBlank()
+                            ) { Text(label("ذخیره پرونده", "Save case"), color = foreground, fontSize = 12.sp) }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     label("گزارش تحلیل", "ANALYSIS REPORT"),
@@ -743,6 +764,62 @@ private fun STTruthApp() {
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+
+            if (showHistory) {
+                AlertDialog(
+                    onDismissRequest = { showHistory = false },
+                    title = { Text(label("پرونده‌های ذخیره‌شده", "Saved investigations")) },
+                    text = {
+                        if (historyRecords.isEmpty()) {
+                            Text(label("هنوز پرونده‌ای ذخیره نشده است.", "No investigations have been saved yet."))
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                historyRecords.forEach { record ->
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(Modifier.padding(10.dp)) {
+                                            Text(record.title, fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                java.text.DateFormat.getDateTimeInstance().format(java.util.Date(record.createdAt)),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontSize = 11.sp
+                                            )
+                                            Text(
+                                                record.inputText.take(180).replace("\\n", " ") + if (record.inputText.length > 180) "…" else "",
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontSize = 12.sp
+                                            )
+                                            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                                TextButton(onClick = {
+                                                    scope.launch {
+                                                        text = record.inputText
+                                                        report = withContext(Dispatchers.Default) { TruthAnalyzer.analyze(record.inputText) }
+                                                        clearEvidenceResults()
+                                                        showHistory = false
+                                                    }
+                                                }) { Text(label("بازکردن", "Open")) }
+                                                TextButton(onClick = {
+                                                    runCatching { investigationStore.delete(record.id) }
+                                                    historyRecords = runCatching { investigationStore.list() }.getOrDefault(emptyList())
+                                                }) { Text(label("حذف", "Delete"), color = MaterialTheme.colorScheme.error) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showHistory = false }) { Text(label("بستن", "Close")) }
+                    }
+                )
             }
 
             if (showSettings) {

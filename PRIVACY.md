@@ -28,3 +28,8 @@ Copying or sharing a report is initiated by the user. If online search results h
 ## Limits
 
 Search result ranking, snippets, and source availability are controlled by the external provider. A search result is not proof that a claim is true or false. Users should open the full source, inspect its author and date, and seek independent corroboration.
+
+
+## Saved investigation cases (Android 1.1.0)
+
+When a user explicitly saves an investigation, the original text and a title/timestamp are stored in the app's private local SQLite database. The latest 100 cases are retained. Cases are available only within the installed app's private storage and are not synchronized to an ST backend. Deleting a case removes that record from the local database. Uninstalling the app or clearing its app data may remove the local history.

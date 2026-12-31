@@ -16,6 +16,7 @@ All notable project changes are recorded here.
 - Graph relationships are review cues only; lexical similarity does not establish semantic agreement or contradiction.
 - Source assessment edges are explicitly marked as user-assigned, not generated truth judgments.
 - PDF export is not yet implemented.
+- Added explicit privacy notices to JSON and copy/share reports: extracted sentence excerpts may reproduce all of a short input.
 
 ## 1.2.0 — 2026-12-31
 

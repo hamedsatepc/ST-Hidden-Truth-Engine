@@ -24,7 +24,7 @@ class ReportJsonFormatterTest {
 
     @Test
     fun exportsEvidenceAndUserAssessmentWithoutOriginalInput() {
-        val report = TruthAnalyzer.analyze("Private original text should not be exported.")
+        val report = TruthAnalyzer.analyze("A blue notebook rests beside the quiet window.")
         val source = EvidenceSource(
             title = "Independent research",
             url = "https://example.org/research",

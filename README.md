@@ -30,6 +30,32 @@ The native Android app is built with Kotlin and Jetpack Compose. Its current fea
 
 The local analysis engine is deterministic, rule-based, and fully on-device. It supports common Persian/Arabic character normalization, Arabic Yeh/Kaf variants, Persian/Arabic digit normalization, and ZWNJ-aware tokenization. Each signal links back to a sentence and matched phrase. Similarity and language markers are review cues only; they do not provide full semantic understanding. Online search is a separate, explicit action.
 
+
+## Linux desktop application
+
+A native desktop client is available for Linux Mint, Ubuntu, and compatible Debian-based distributions. It uses the same Python analysis engine as the CLI and does not require Java, Android SDK, or a backend.
+
+Features include:
+- Persian/English interface with light and dark themes.
+- Offline text analysis, potential-claim extraction, language signals, numeric statements, contradiction candidates, and near-duplicate detection.
+- Local SQLite investigation history (latest 100 cases).
+- Versioned JSON and plain-text report export.
+- A relationship view for candidate statement pairs and user-assessed source links.
+- Optional Wikipedia search, initiated manually for one selected claim or custom phrase.
+
+Download the `st-hidden-truth-engine-linux-amd64` artifact from **Actions → Linux Desktop Build → workflow run → Artifacts**. It contains a Debian installer, a portable executable archive, and SHA-256 checksums.
+
+Install the Debian package on Linux Mint or Ubuntu:
+
+```bash
+cd ~/Downloads
+sudo apt install ./st-hidden-truth-engine_*_amd64.deb
+```
+
+Then launch **ST Hidden Truth Engine** from the application menu or run `st-hidden-truth-engine`. Full source-build instructions are in [linux/README-linux.md](linux/README-linux.md).
+
+Saved Linux cases are stored at `~/.local/share/st-hidden-truth-engine/history.sqlite3`. Local analysis does not upload the input. Wikipedia search sends only the selected phrase when the user explicitly starts a search. The Linux app does not currently include the Android Brave Search integration.
+
 ## Build and test Android
 
 Requirements: JDK 17, Android SDK (platform 35), Android Gradle Plugin 8.7.3, and Gradle 8.9.
@@ -116,6 +142,7 @@ The frontend is in the frontend directory. It currently provides a browser-side 
 
 - engine/: Python text-analysis package.
 - android/: native Kotlin/Jetpack Compose Android application and tests.
+- linux/: native Tkinter desktop app, Debian packaging, launcher, and Linux documentation.
 - frontend/: static browser interface.
 - tests/: Python regression tests.
-- .github/workflows/: automated tests, analysis, Pages deployment, and Android APK builds.
+- .github/workflows/: automated tests, analysis, Pages deployment, Android APK builds, and Linux desktop packaging.

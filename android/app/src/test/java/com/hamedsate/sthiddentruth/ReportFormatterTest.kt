@@ -12,6 +12,7 @@ class ReportFormatterTest {
         assertTrue(formatted.contains("Analysis Report"))
         assertTrue(formatted.contains("Potential claims"))
         assertTrue(formatted.contains("does not verify claims"))
+        assertTrue(formatted.contains("extracted sentence excerpts may reproduce"))
     }
 
     @Test
@@ -90,5 +91,6 @@ class ReportFormatterTest {
         assertTrue(formatted.contains("گزارش موتور"))
         assertTrue(formatted.contains("واژه‌ها"))
         assertTrue(formatted.contains("بررسی انسانی"))
+        assertTrue(formatted.contains("جمله‌های استخراج‌شده ممکن است بخشی یا تمام یک ورودی کوتاه را بازتاب دهند"))
     }
 }

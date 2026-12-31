@@ -26,10 +26,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Tkinter and Debian packaging tools
+      - name: Install Debian packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk python3-venv dpkg-dev
+          sudo apt-get install -y python3-venv dpkg-dev
 
       - name: Run Python regression tests
         run: python3 -m unittest discover -s tests -v
@@ -40,7 +40,7 @@ jobs:
       - name: Install PyInstaller in an isolated environment
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install --upgrade pip pyinstaller
+          .venv/bin/python -m pip install --upgrade pip pyinstaller PySide6
 
       - name: Build Debian and portable packages
         env:

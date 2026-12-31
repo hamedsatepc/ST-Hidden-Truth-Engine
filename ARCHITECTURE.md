@@ -64,3 +64,17 @@ The static frontend is an independent preliminary browser-side analysis demo. It
 ## Structured JSON report export
 
 The Android app serializes an analysis report using a versioned JSON schema and can also create a plain-text copy/share report. Both formats contain extracted heuristic signals, sentence excerpts, possible contradiction and similarity candidates, and (when requested) metadata for sources explicitly retrieved by the user. Source assessments are represented as user-assigned labels. Neither format appends a separate full-input block. However, retained sentence excerpts may reproduce part or all of a short input. Both reports include a privacy notice explaining this; users should review the content before sharing. For JSON, the user chooses the destination through Android's system document picker.
+
+
+## Linux desktop application
+
+The Linux desktop client is a native Tkinter application that runs locally without a service process.
+
+- `linux/st_hidden_truth_engine.py` provides the desktop UI, background analysis execution, local case history, source search controls, and report actions.
+- `linux/core.py` exposes the explicit Wikipedia search helper, JSON/text report formatting, and investigation relationship graph serialization.
+- The UI imports `engine.analyzer.analyze`; it does not maintain a separate analysis implementation.
+- SQLite stores only cases explicitly saved by the user. The latest 100 records are retained under the user's XDG data directory.
+- A user-triggered Wikipedia request sends only the chosen claim or custom search phrase. No network request is made by the local analysis path.
+- PyInstaller builds a self-contained executable, which is packaged as a Debian `.deb` and portable `.tar.gz` archive by GitHub Actions.
+
+The desktop graph distinguishes lexical candidate relationships from user-assigned source assessments. Missing assessments remain unassessed. Neither the graph nor search snippets constitute factual verification.

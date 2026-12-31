@@ -2,6 +2,25 @@
 
 All notable project changes are recorded here.
 
+## Linux Desktop 1.0.0 — 2026-12-31
+
+### Native desktop application
+- Added a Linux desktop app built with Tkinter that reuses the shared Python analysis engine.
+- Added Persian and English interface controls, light/dark themes, text input safeguards, and background analysis.
+- Added local SQLite investigation history capped at the latest 100 cases.
+- Added human-readable TXT and versioned JSON exports with privacy notices.
+- Added a local relationship view for lexical contradiction and near-duplicate candidates.
+- Added optional user-triggered Wikipedia search for a selected claim or custom phrase.
+- Added explicit user-assigned source assessments (supports, opposes, context); unknown sources remain unassessed.
+- Added a Debian package, portable Linux archive, SVG launcher icon, and GitHub Actions packaging workflow.
+
+### Trust, privacy, and limits
+- Reuses the deterministic Python engine; no ST backend or account is required.
+- Local analysis does not transmit the input. A user-triggered Wikipedia search sends only the selected query.
+- Saved investigation text is stored locally in the user's XDG data directory, with a 100-case retention limit.
+- Linguistic signals and graph edges remain review cues and are not truth verdicts.
+- Added tests for export structure, privacy metadata, graph assessment provenance, and Wikipedia snippet cleanup.
+
 ## 1.3.0 — 2026-12-31
 
 ### Evidence intelligence graph

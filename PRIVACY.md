@@ -38,3 +38,15 @@ When a user explicitly saves an investigation, the original text and a title/tim
 ## JSON report export (Android 1.2.0)
 
 JSON exports are initiated by the user and written to a destination selected through Android's system document picker. The export contains extracted analysis signals and, when present, metadata for sources explicitly retrieved by the user. The JSON schema has no dedicated field containing the complete original input. However, sentence-level excerpts retained in extracted signals (such as numeric statements, claims, or candidate pairs) may reproduce part or all of a short input. The JSON includes a privacy notice explaining this; review the exported file before sharing it. The user is responsible for the destination and subsequent handling of the exported file. User-assigned source assessments are exported as labels and are not represented as automated truth verdicts.
+
+
+## Linux desktop application
+
+The Linux desktop client has no account system, telemetry, ST backend, or automatic network activity during local analysis.
+
+- The supplied text is analyzed locally by the shared Python engine.
+- Saving a case is explicit. Saved text is stored in a local SQLite database at `~/.local/share/st-hidden-truth-engine/history.sqlite3`; the latest 100 cases are retained.
+- Wikipedia search is optional and user-triggered. Only the exact selected claim or custom phrase is sent to the chosen Wikipedia language edition.
+- Retrieved titles, snippets, links, and user-assigned assessments can be included in exported reports.
+- Exports do not add a separate full-input field, but extracted sentence excerpts may reproduce all of a short input. Review exported files before sharing.
+- Source assessments are user annotations, not automated judgments about factual accuracy.

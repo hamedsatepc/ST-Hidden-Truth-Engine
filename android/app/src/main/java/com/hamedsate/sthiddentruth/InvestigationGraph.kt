@@ -49,7 +49,7 @@ object InvestigationGraphBuilder {
             }
         }
 
-        report.potentialClaims.distinct().forEach(::statementNode)
+        report.potentialClaims.distinct().forEach { statementNode(it) }
 
         report.contradictionCandidates.forEach { candidate ->
             val first = statementNode(candidate.first)

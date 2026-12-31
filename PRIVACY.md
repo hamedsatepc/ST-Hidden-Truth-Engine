@@ -23,7 +23,7 @@ Removing the key from Settings deletes its stored encrypted value. Uninstalling 
 
 ## Reports and sharing
 
-Copying or sharing a report is initiated by the user. If online search results have been retrieved, the report can include their titles, domains, snippets, and URLs. The app does not silently upload or share reports.
+Copying or sharing a report is initiated by the user. If online search results have been retrieved, the report can include their titles, domains, snippets, and URLs. The report does not append a separate full-input block, but sentence excerpts retained for extracted signals may reproduce part or all of a short input. The app displays a privacy notice in the report; users should review the content before sharing. The app does not silently upload or share reports.
 
 ## Limits
 

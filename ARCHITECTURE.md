@@ -1,4 +1,4 @@
-# Architecture — ST Hidden Truth Engine 1.0.0
+# Architecture — ST Hidden Truth Engine 1.1.0
 
 ## Android application
 
@@ -26,6 +26,10 @@ Evidence search is a separate user action attached to an extracted claim or a cu
 - ReportFormatter can append retrieved references and the user's assessment counts to a user-requested export.
 
 The app displays discovery results and does not infer a truth verdict from search ranking or snippets.
+
+## Investigation history
+
+The Android app stores saved cases in a private SQLite database. Each record contains a user-defined or automatically derived title, the original text, and a creation timestamp. The latest 100 records are retained. Opening a case reloads its text and reruns the local analyzer; the database is never used as a remote sync service.
 
 ## Python engine
 

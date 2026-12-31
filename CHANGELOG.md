@@ -2,6 +2,21 @@
 
 All notable project changes are recorded here.
 
+## 1.1.0 — 2026-12-31
+
+### Investigation case management
+- Added a private on-device SQLite store for saved investigation cases.
+- Added a saved-cases history view with open and delete actions.
+- Saved cases retain the original text locally; reopening a case reruns the deterministic analysis on-device.
+- History is capped at the latest 100 cases to keep local storage bounded.
+- Added explicit save-case action after analysis.
+- Bumped the Android app to version 1.1.0 (versionCode 7).
+
+### Privacy and limitations
+- Saved investigation text remains in the app's private local database and is not uploaded.
+- Evidence discovery remains an explicit, separate user action.
+- Saved-case history does not change the engine's heuristic nature or establish factual truth.
+
 ## 1.0.0 — 2026-12-30
 
 ### Android application
@@ -44,7 +59,7 @@ All notable project changes are recorded here.
 ### Android experience
 - Expanded the report dashboard with dedicated evidence-signal cards.
 - Added sentence references and matched-term explanations to signal cards.
-- Expanded copy/share reports with the additional findings.
+- Expanded copy/share reports with the additional signal categories.
 - Bumped the Android app to version 0.4.0 (versionCode 5).
 
 ### Quality
